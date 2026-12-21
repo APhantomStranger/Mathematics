@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks — The Study Hall</title>
+<meta name="description" content="Your saved topics, capped at 40.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="bookmarks">
+<div class="wrap"><main id="app"></main></div>
+<script src="assets/manifest.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const TOTAL_TOPICS=261;
+chrome('bm'); footer(); loadBM();
+const app=document.getElementById('app');
+function draw(){
+  app.innerHTML='<div class="crumb"><a href="index.html"><button>All subjects</button></a><span>\u2044</span><span>Bookmarks</span></div>'+
+  '<div class="shead"><h1>Bookmarks</h1><p>Topics you saved. Capped at '+MAX_BM+' so the list stays useful.</p></div>'+
+  '<div class="bmbar"><span class="bmmeter"><b>'+BM.length+'</b> of '+MAX_BM+' saved'+
+    (BM.length>=MAX_BM?' \u2014 full, remove one to add another':'')+'</span>'+
+    (BM.length?'<button class="mini" id="clr">Clear all</button>':'')+'</div>'+
+  (BM.length?'<div class="toplist">'+BM.map(b=>
+      '<a href="'+b.p+'#'+b.r+'" style="text-decoration:none"><button class="toprow" style="width:100%">'+
+      '<span class="tt">'+b.t.replace(/[&<>]/g,'')+'</span>'+
+      '<span class="tb">'+b.s+' \u00b7 '+b.c+'</span>'+
+      '<span class="star on" data-drop="'+b.r+'" role="button" tabindex="0" aria-label="Remove bookmark">\u2605</span>'+
+      '</button></a>').join('')+'</div>'
+   :'<div class="empty"><h3>Nothing saved yet</h3><p>Hit the star on any topic and it lands here. Up to '+MAX_BM+' of them.</p></div>');
+  paintCounts();
+  const c=document.getElementById('clr');
+  if(c)c.onclick=()=>{BM=[];saveBM();draw();toast('Bookmarks cleared')};
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-drop]');
+  if(!d)return;
+  e.preventDefault(); e.stopPropagation();
+  const k=BM.findIndex(x=>x.r===d.dataset.drop);
+  if(k>-1){BM.splice(k,1);saveBM();draw();toast('Removed')}
+});
+draw();
+</script>
+</body>
+</html>
