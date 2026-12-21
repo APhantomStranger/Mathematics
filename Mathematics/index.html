@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Study Hall</title>
+<meta name="description" content="Six math subjects explained cheat-sheet style: what it means, why it works, and where people slip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+<div class="wrap">
+<section class="hero">
+  <div class="crest"><span>&#8721;</span></div>
+  <div class="kicker">Six Subjects &middot; One Desk</div>
+  <h1>The Study Hall</h1>
+  <p class="sub">Every topic opens with a problem to try before you're taught anything. Then: what it means, why it works, and where people slip.</p>
+  <div class="rulebar"><span></span><span></span><span></span></div>
+</section>
+<div class="grid6">
+  <a href="basic-math.html" style="text-decoration:none">
+    <button class="subj" style="width:100%">
+      <span class="stripe"></span>
+      <span class="inner">
+        <span class="rn">I</span>
+        <h2>Basic Math</h2>
+        <p>Place value, the four operations, fractions, decimals, percents. The floor everything else stands on.</p>
+        <span class="cnt">59 topics</span>
+      </span>
+    </button>
+  </a>
+  <a href="algebra.html" style="text-decoration:none">
+    <button class="subj" style="width:100%">
+      <span class="stripe"></span>
+      <span class="inner">
+        <span class="rn">II</span>
+        <h2>Algebra</h2>
+        <p>Letters standing in for numbers. Equations, lines, factoring, quadratics — the grammar of everything above it.</p>
+        <span class="cnt">56 topics</span>
+      </span>
+    </button>
+  </a>
+  <a href="precalculus.html" style="text-decoration:none">
+    <button class="subj" style="width:100%">
+      <span class="stripe"></span>
+      <span class="inner">
+        <span class="rn">III</span>
+        <h2>Precalculus</h2>
+        <p>Functions in depth, logarithms, and all of trigonometry. The runway you need before calculus takes off.</p>
+        <span class="cnt">32 topics</span>
+      </span>
+    </button>
+  </a>
+  <a href="calculus.html" style="text-decoration:none">
+    <button class="subj" style="width:100%">
+      <span class="stripe"></span>
+      <span class="inner">
+        <span class="rn">IV</span>
+        <h2>The Calculus</h2>
+        <p>Limits, derivatives, integrals, series and the multivariable world. Mathematics of change, in three semesters.</p>
+        <span class="cnt">60 topics</span>
+      </span>
+    </button>
+  </a>
+  <a href="linear-algebra.html" style="text-decoration:none">
+    <button class="subj" style="width:100%">
+      <span class="stripe"></span>
+      <span class="inner">
+        <span class="rn">V</span>
+        <h2>Linear Algebra</h2>
+        <p>Vectors, matrices, spaces and eigenvalues. The mathematics behind graphics, data science and quantum mechanics.</p>
+        <span class="cnt">25 topics</span>
+      </span>
+    </button>
+  </a>
+  <a href="differential-equations.html" style="text-decoration:none">
+    <button class="subj" style="width:100%">
+      <span class="stripe"></span>
+      <span class="inner">
+        <span class="rn">VI</span>
+        <h2>Differential Equations</h2>
+        <p>Equations whose unknown is a function. How populations grow, circuits ring and heat spreads.</p>
+        <span class="cnt">29 topics</span>
+      </span>
+    </button>
+  </a>
+</div>
+<div class="extras">
+  <a class="xcard" href="bookmarks.html" style="text-decoration:none">
+    <span class="xicon">&#9733;</span>
+    <span><h3>Bookmarks</h3><p id="bmline">Jump straight back to saved topics</p></span>
+  </a>
+  <a class="xcard" href="notebook.html" style="text-decoration:none">
+    <span class="xicon">&#9998;</span>
+    <span><h3>Notebook</h3><p>Stylus scratch paper with graph paper, shapes, symbols and a grapher</p></span>
+  </a>
+  <a class="xcard" id="cheat" href="#" style="text-decoration:none">
+    <span class="xicon">&sect;</span>
+    <span><h3>The Rules of Math cheat sheet</h3><p>40 core rules with proofs &middot; opens in a new page</p></span>
+  </a>
+</div>
+</div>
+<script src="assets/manifest.js"></script>
+<script src="assets/common.js"></script>
+<script>
+const TOTAL_TOPICS=261;
+chrome('home'); footer(); loadBM(); paintCounts();
+document.getElementById('cheat').href=CHEAT_URL;
+document.getElementById('bmline').textContent=BM.length+' saved of '+MAX_BM+' · jump straight back in';
+const si=document.getElementById('srch');
+si.placeholder='Search all '+TOTAL_TOPICS+' topics…';
+si.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const q=si.value.trim(); if(!q)return;
+  location.href='search.html#q-'+encodeURIComponent(q);
+});
+</script>
+</body>
+</html>

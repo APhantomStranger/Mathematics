@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook — The Study Hall</title>
+<meta name="description" content="A math notebook for stylus or mouse: pens, colours, erasers, graph paper, shapes, math symbols and a function grapher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="notebook">
+<div class="wrap nbwrap">
+  <div class="nbhead">
+    <div>
+      <div class="tnum nbkick">Scratch paper that keeps</div>
+      <h1 class="nbh1">Notebook</h1>
+    </div>
+    <div class="nbpages" role="group" aria-label="Pages">
+      <button id="pgprev" class="nbtn" aria-label="Previous page">&#9664;</button>
+      <span id="pgnum" class="pgnum">1 / 1</span>
+      <button id="pgnext" class="nbtn" aria-label="Next page">&#9654;</button>
+      <button id="pgnew" class="nbtn">+ New page</button>
+      <button id="pgdel" class="nbtn ghostred">Delete page</button>
+    </div>
+  </div>
+
+  <div class="nbbar" id="nbbar">
+    <div class="nbgrp" role="group" aria-label="Pen">
+      <span class="nblab">Pen</span>
+      <button data-pen="fine" title="Fine pen (1)"><i class="pdot" style="width:4px;height:4px"></i>Fine</button>
+      <button data-pen="medium" title="Medium pen (2)"><i class="pdot" style="width:7px;height:7px"></i>Medium</button>
+      <button data-pen="large" title="Large pen (3)"><i class="pdot" style="width:11px;height:11px"></i>Large</button>
+      <button data-pen="hl" title="Highlighter (4)"><i class="pdot hl"></i>Highlighter</button>
+    </div>
+    <div class="nbgrp" role="group" aria-label="Colour">
+      <span class="nblab">Colour</span>
+      <button data-color="black" class="sw" title="Black" aria-label="Black"><i style="background:#16140F"></i></button>
+      <button data-color="blue" class="sw" title="Blue" aria-label="Blue"><i style="background:#1F57C3"></i></button>
+      <button data-color="green" class="sw" title="Green" aria-label="Green"><i style="background:#14894A"></i></button>
+      <button data-color="red" class="sw" title="Red" aria-label="Red"><i style="background:#D0312D"></i></button>
+    </div>
+    <div class="nbgrp" role="group" aria-label="Eraser">
+      <span class="nblab">Eraser</span>
+      <button data-eraser="s" title="Small eraser (E)">S</button>
+      <button data-eraser="m" title="Medium eraser">M</button>
+      <button data-eraser="l" title="Large eraser">L</button>
+      <button id="clearall" class="dangerbtn" title="Erase the whole page">Erase all</button>
+    </div>
+    <div class="nbgrp" role="group" aria-label="Shapes and text">
+      <span class="nblab">Draw</span>
+      <button data-tool="line" title="Straight line (L) — hold Shift to snap angles">&#9585; Line</button>
+      <button data-tool="arrow" title="Arrow (A)">&#10142; Arrow</button>
+      <button data-tool="rect" title="Rectangle (R) — Shift for square">&#9634; Box</button>
+      <button data-tool="circle" title="Circle (C) — drag from the centre">&#9711; Circle</button>
+      <button data-tool="text" title="Type text and math symbols (T)">T Text</button>
+    </div>
+    <div class="nbgrp" role="group" aria-label="Page">
+      <span class="nblab">Paper</span>
+      <select id="paper" aria-label="Paper style">
+        <option value="graph">Graph paper</option>
+        <option value="axes">Graph with x/y axes</option>
+        <option value="dots">Dot grid</option>
+        <option value="lined">Lined</option>
+        <option value="blank">Blank</option>
+      </select>
+      <button id="snap" title="Snap shapes to the grid" aria-pressed="false">Snap</button>
+      <button id="undo" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+      <button id="redo" title="Redo (Ctrl+Y)">&#8631; Redo</button>
+      <button id="penonly" title="Only a stylus draws; fingers scroll (palm rejection)" aria-pressed="false">Pen only</button>
+      <button id="export" title="Save this page as a PNG image">Export PNG</button>
+    </div>
+  </div>
+
+  <div class="nbsub">
+    <label class="titlefld"><span>Page title</span><input id="pgtitle" type="text" maxlength="80" placeholder="e.g. Chain rule practice"></label>
+    <div class="plotter">
+      <label for="plotin"><span>Graph</span></label>
+      <span class="ylab">y =</span><input id="plotin" type="text" placeholder="x^2 - 3,  sin(x),  2x+1,  |x|" autocomplete="off" spellcheck="false">
+      <button id="plotgo" class="nbtn">Plot</button>
+      <span id="ploterr" class="ploterr" role="alert"></span>
+    </div>
+    <span id="nbstatus" class="nbstatus" aria-live="polite"></span>
+  </div>
+
+  <div class="nbdesk">
+    <div class="stage" id="stage">
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <canvas id="ink" aria-hidden="true"></canvas>
+      <canvas id="fx" aria-label="Drawing surface"></canvas>
+      <div id="textbox" class="textbox" hidden>
+        <div class="textrow"><input id="textin" type="text" aria-label="Text to place" placeholder="Type, then Enter"><button id="textok" class="nbtn">Place</button></div>
+        <div id="syms" class="syms" aria-label="Math symbols"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ask" class="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askmsg">
+    <div class="askcard"><p id="askmsg"></p>
+      <div class="askrow"><button id="askno" class="nbtn">Cancel</button><button id="askyes" class="nbtn dangerfill">Erase</button></div>
+    </div>
+  </div>
+
+  <p class="nbhelp">Keys: <b>1–4</b> pens · <b>E</b> eraser · <b>L</b> line · <b>A</b> arrow · <b>R</b> box · <b>C</b> circle · <b>T</b> text · <b>Ctrl+Z</b> undo · hold <b>Shift</b> for straight angles and squares. Everything saves to this browser automatically.</p>
+</div>
+<script src="assets/manifest.js"></script>
+<script src="assets/common.js"></script>
+<script>chrome('nb'); footer(); loadBM(); paintCounts();
+document.documentElement.style.setProperty('--tbh',document.querySelector('.topbar').offsetHeight+'px');</script>
+<script src="assets/notebook.js"></script>
+</body>
+</html>
