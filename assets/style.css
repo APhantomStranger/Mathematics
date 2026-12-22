@@ -247,3 +247,5 @@ footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);font-si
 @media (max-width:900px){.extras{grid-template-columns:1fr}}
 
 .ver{opacity:.6;font-family:var(--mono,monospace);font-size:.85em;margin-left:.4em}
+.nbsel{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#9a9080)}
+.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

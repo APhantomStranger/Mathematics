@@ -12,6 +12,12 @@ const AX={cx:500,cy:650,unit:50};   /* coordinate axes: 1 unit = 2 squares */
 /* ---------------- state ---------------- */
 let book={v:1,cur:0,pages:[]};
 let tool='pen', pen='medium', color='black', eraser='m', snap=false, penOnly=false, sawPen=false;
+/* stylus feel: how much pressure changes line width, and how much the line is smoothed */
+const SETKEY='studyhall:nbset';
+const PRESS={off:0,light:.4,full:1}, SMOOTH={off:1,low:.6,medium:.4,high:.25};
+let feel={pressure:'light',smooth:'medium'};
+try{const f=JSON.parse(localStorage.getItem(SETKEY)||'null'); if(f&&PRESS[f.pressure]!=null&&SMOOTH[f.smooth]!=null)feel=f;}catch(e){}
+function saveFeel(){try{localStorage.setItem(SETKEY,JSON.stringify(feel))}catch(e){}}
 let page, redo=[];
 let scale=1, dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
 
@@ -93,17 +99,34 @@ function arrowHead(c,x,y,ang,s){
 }
 
 /* ---------------- items ---------------- */
+/* segment i (i>=1) runs from mid(i-2,i-1) to mid(i-1,i), bending through point i-1 */
+function seg(c,pts,i,move){
+  const x0=pts[(i-1)*3],y0=pts[(i-1)*3+1],x1=pts[i*3],y1=pts[i*3+1];
+  if(move){ if(i>1)c.moveTo((pts[(i-2)*3]+x0)/2,(pts[(i-2)*3+1]+y0)/2); else c.moveTo(x0,y0); }
+  c.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2);
+}
+/* Draw the whole stroke with as few stroke() calls as possible. Widths are
+   rounded to quarter units, so a stroke is a handful of continuous runs rather
+   than hundreds of overlapping pieces (which is what made lines look beaded). */
 function strokePath(c,pts,ws){
   const n=pts.length/3;
   if(n===1){c.beginPath();c.arc(pts[0],pts[1],ws(0)/2,0,7);c.fill();return;}
+  const q=w=>Math.max(.5,Math.round(w*4)/4);
+  let cur=null;
   for(let i=1;i<n;i++){
-    const x0=pts[(i-1)*3],y0=pts[(i-1)*3+1],x1=pts[i*3],y1=pts[i*3+1];
-    const mx0=i>1?(pts[(i-2)*3]+x0)/2:x0, my0=i>1?(pts[(i-2)*3+1]+y0)/2:y0;
-    const mx1=(x0+x1)/2, my1=(y0+y1)/2;
-    c.lineWidth=ws(i);
-    c.beginPath();c.moveTo(mx0,my0);c.quadraticCurveTo(x0,y0,mx1,my1);c.stroke();
-    if(i===n-1){c.beginPath();c.moveTo(mx1,my1);c.lineTo(x1,y1);c.stroke();}
+    const w=q((ws(i-1)+ws(i))/2);
+    if(w!==cur){ if(cur!==null)c.stroke(); cur=w; c.lineWidth=w; c.beginPath(); seg(c,pts,i,true); }
+    else seg(c,pts,i,false);
   }
+  c.lineTo(pts[(n-1)*3],pts[(n-1)*3+1]); c.stroke();
+}
+/* eraser: draw only the new part, straight onto the ink (destination-out is safe to repeat) */
+function eraseChunk(c,it){
+  const n=it.pts.length/3; let from=it.drawn||0;
+  c.save(); tx(c); c.globalCompositeOperation='destination-out'; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineCap='round'; c.lineJoin='round';
+  if(from===0){ c.beginPath(); c.arc(it.pts[0],it.pts[1],it.w/2,0,7); c.fill(); from=1; }
+  if(n>from){ c.lineWidth=it.w; c.beginPath(); for(let i=from;i<n;i++)seg(c,it.pts,i,i===from); c.lineTo(it.pts[(n-1)*3],it.pts[(n-1)*3+1]); c.stroke(); }
+  c.restore(); it.drawn=n;
 }
 function drawItem(c,it){
   c.save(); c.lineCap='round'; c.lineJoin='round';
@@ -114,9 +137,7 @@ function drawItem(c,it){
       strokePath(c,it.pts,()=>it.w);
     }else if(it.tool==='hl'){
       c.globalAlpha=.32; c.strokeStyle=COLORS[it.color]; c.lineCap='butt'; c.lineWidth=it.w;
-      const p=it.pts; c.beginPath(); c.moveTo(p[0],p[1]);
-      for(let i=3;i<p.length;i+=3)c.lineTo(p[i],p[i+1]);
-      c.stroke();
+      strokePath(c,it.pts,()=>it.w);
     }else{
       c.strokeStyle=COLORS[it.color]; c.fillStyle=COLORS[it.color];
       const p=it.pts;
@@ -212,14 +233,27 @@ function constrain(a,b,shift,kind){
   const ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4), L=Math.hypot(dx,dy);
   return [a[0]+Math.cos(ang)*L,a[1]+Math.sin(ang)*L];
 }
-const pr=e=>{ if(e.pointerType==='pen'&&e.pressure>0)return e.pressure; return .5; };
+/* pressure: ignore zero/missing readings (keep the last good one), scale by the
+   Pressure setting, then ease toward it so the width can't jump point to point */
+let rawP=.5, easedP=.5;
+function readP(e){
+  if(e.pointerType==='pen'){ if(e.pressure>0&&e.pressure<=1)rawP=e.pressure; }
+  else rawP=.5;
+  return .5+(rawP-.5)*PRESS[feel.pressure];
+}
+function startP(e){ rawP=.5; easedP=readP(e); return easedP; }
+function nextP(e){ easedP+= (readP(e)-easedP)*.25; return easedP; }
 function accept(e){
   if(e.pointerType==='pen'&&!sawPen){sawPen=true; if(!penOnly){penOnly=true; paintUI(); setStatus('Stylus detected \u2014 fingers now scroll (palm rejection on)');}}
   if(penOnly&&e.pointerType==='touch')return false;
   return true;
 }
+/* With "Pen only" on, a finger on the page scrolls it. We do the scrolling ourselves
+   so the canvas can tell the browser "never pan here" — otherwise the browser would
+   sometimes grab a pen stroke as a scroll and cut the line off. */
+let finger=null;
 fx.addEventListener('pointerdown',e=>{
-  if(!accept(e))return;
+  if(!accept(e)){ if(e.pointerType==='touch'&&!finger){finger={id:e.pointerId,y:e.clientY}; try{fx.setPointerCapture(e.pointerId)}catch(_){}} return; }
   if(e.button&&e.button!==0)return;
   e.preventDefault(); try{fx.setPointerCapture(e.pointerId)}catch(_){}
   closeText();
@@ -230,40 +264,55 @@ fx.addEventListener('pointerdown',e=>{
     return;
   }
   if(tool==='erase'){drawing={type:'stroke',tool:'erase',w:ERASERS[eraser],pts:[+p[0].toFixed(1),+p[1].toFixed(1),.5],id:e.pointerId};}
-  else{const hl=pen==='hl'; drawing={type:'stroke',tool:hl?'hl':'pen',color,w:PENS[pen].w,pts:[+p[0].toFixed(1),+p[1].toFixed(1),+pr(e).toFixed(2)],id:e.pointerId};}
-  livePaint();
+  else{const hl=pen==='hl'; drawing={type:'stroke',tool:hl?'hl':'pen',color,w:PENS[pen].w,pts:[+p[0].toFixed(1),+p[1].toFixed(1),+startP(e).toFixed(2)],id:e.pointerId};}
+  drawing.sx=p[0]; drawing.sy=p[1]; drawing.raw=p;
+  schedule();
 });
 fx.addEventListener('pointermove',e=>{
+  if(finger&&e.pointerId===finger.id){ const dy=e.clientY-finger.y; finger.y=e.clientY; window.scrollBy(0,-dy); return; }
   if(!drawing){ if(tool==='erase'&&e.pointerType!=='touch')hoverEraser(toPage(e)); return; }
   if(e.pointerId!==drawing.id)return;
   e.preventDefault();
-  if(drawing.type==='shape'){drawing.b=constrain(drawing.a,snapPt(toPage(e)),e.shiftKey,drawing.kind);livePaint();return;}
-  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  if(drawing.type==='shape'){drawing.b=constrain(drawing.a,snapPt(toPage(e)),e.shiftKey,drawing.kind);schedule();return;}
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  const k=drawing.tool==='erase'?1:SMOOTH[feel.smooth];
   for(const ev of (evs.length?evs:[e])){
-    const p=toPage(ev), q=drawing.pts, n=q.length;
-    if(Math.hypot(p[0]-q[n-3],p[1]-q[n-2])<1.2)continue;
-    q.push(+p[0].toFixed(1),+p[1].toFixed(1),+pr(ev).toFixed(2));
+    const p=toPage(ev); drawing.raw=p;
+    drawing.sx+=(p[0]-drawing.sx)*k; drawing.sy+=(p[1]-drawing.sy)*k;
+    const pp=nextP(ev), q=drawing.pts, n=q.length;
+    if(Math.hypot(drawing.sx-q[n-3],drawing.sy-q[n-2])<.8)continue;
+    q.push(+drawing.sx.toFixed(1),+drawing.sy.toFixed(1),+pp.toFixed(2));
   }
-  livePaint();
-  if(tool==='erase')hoverEraser(toPage(e),true);
+  schedule();
+  if(tool==='erase')drawing.hover=toPage(e);
 });
 function finish(e){
+  if(finger&&e&&e.pointerId===finger.id){finger=null;return;}
   if(!drawing||(e&&e.pointerId!==drawing.id))return;
-  const it=drawing; drawing=null; delete it.id;
+  const it=drawing; drawing=null;
+  if(it.type==='stroke'&&it.raw){ const q=it.pts,n=q.length,r=it.raw;
+    if(Math.hypot(r[0]-q[n-3],r[1]-q[n-2])>.5)q.push(+r[0].toFixed(1),+r[1].toFixed(1),q[n-1]); }
+  for(const k of ['id','sx','sy','raw','drawn','hover'])delete it[k];
   if(it.type==='shape'&&Math.hypot(it.b[0]-it.a[0],it.b[1]-it.a[1])<3){tx(fxx);fxx.clearRect(0,0,PW,PH);return;}
   if(it.type==='shape'){it.a=it.a.map(v=>+v.toFixed(1));it.b=it.b.map(v=>+v.toFixed(1));}
   commit(it);
 }
 fx.addEventListener('pointerup',finish);
+/* iPad/Safari: stop the long-press magnifier, text selection and Scribble from
+   stealing Apple Pencil strokes. Pointer events still arrive. */
+['touchstart','touchmove','touchend'].forEach(t=>fx.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));
+fx.addEventListener('contextmenu',e=>e.preventDefault());
 fx.addEventListener('pointercancel',finish);
 fx.addEventListener('pointerleave',()=>{if(!drawing){tx(fxx);fxx.clearRect(0,0,PW,PH);}});
 
+let rafId=0;
+function schedule(){ if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;livePaint();}); }
 function livePaint(){
   tx(fxx); fxx.clearRect(0,0,PW,PH);
   if(!drawing)return;
   if(drawing.type==='stroke'&&drawing.tool==='erase'){
-    /* erase straight onto the ink layer for honest feedback */
-    renderInk(); tx(inx); drawItem(inx,drawing);
+    eraseChunk(inx,drawing);            /* honest feedback: erase the real ink as you go */
+    if(drawing.hover)hoverEraser(drawing.hover,true);
     return;
   }
   drawItem(fxx,drawing);
@@ -335,12 +384,15 @@ function paintUI(){
   $('undo').disabled=!page.items.length; $('redo').disabled=!redo.length;
   $('snap').classList.toggle('on',snap); $('snap').setAttribute('aria-pressed',snap);
   $('penonly').classList.toggle('on',penOnly); $('penonly').setAttribute('aria-pressed',penOnly);
-  fx.style.touchAction=penOnly?'pan-y':'none';
+  fx.style.touchAction='none';
   fx.dataset.tool=tool;
   $('pgnum').textContent=(book.cur+1)+' / '+book.pages.length;
   $('pgprev').disabled=book.cur===0; $('pgnext').disabled=book.cur===book.pages.length-1;
   $('pgtitle').value=page.title||'';
 }
+$('pressure').value=feel.pressure; $('smooth').value=feel.smooth;
+$('pressure').addEventListener('change',e=>{feel.pressure=e.target.value; saveFeel(); setStatus('Pressure: '+e.target.selectedOptions[0].text);});
+$('smooth').addEventListener('change',e=>{feel.smooth=e.target.value; saveFeel(); setStatus('Smoothing: '+e.target.selectedOptions[0].text);});
 $('nbbar').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
   if(b.dataset.pen){tool='pen';pen=b.dataset.pen;}

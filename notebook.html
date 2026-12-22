@@ -68,8 +68,24 @@
       <button id="snap" title="Snap shapes to the grid" aria-pressed="false">Snap</button>
       <button id="undo" title="Undo (Ctrl+Z)">&#8630; Undo</button>
       <button id="redo" title="Redo (Ctrl+Y)">&#8631; Redo</button>
-      <button id="penonly" title="Only a stylus draws; fingers scroll (palm rejection)" aria-pressed="false">Pen only</button>
       <button id="export" title="Save this page as a PNG image">Export PNG</button>
+    </div>
+    <div class="nbgrp" role="group" aria-label="Stylus">
+      <span class="nblab">Stylus</span>
+      <button id="penonly" title="Only a stylus draws; fingers scroll (palm rejection)" aria-pressed="false">Pen only</button>
+      <label class="nbsel">Pressure
+        <select id="pressure" aria-label="How much pen pressure changes line width">
+          <option value="off">Off (even line)</option>
+          <option value="light">Light</option>
+          <option value="full">Full</option>
+        </select></label>
+      <label class="nbsel">Smoothing
+        <select id="smooth" aria-label="How much the line is smoothed">
+          <option value="off">Off</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select></label>
     </div>
   </div>
 

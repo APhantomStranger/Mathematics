@@ -72,6 +72,8 @@ Settings → Pages → Source: **Deploy from a branch** → Branch: **main** →
 
 ## Version
 
+**v2.1** (2026-12-22): Smoother stylus lines in the Notebook (no more broken strokes), plus Pressure and Smoothing settings.
+
 **v2.0** (2026-12-21): Try-it-first problems on every topic, Concept boxes and second examples, 98 new topics (261 total), and the Notebook.
 
 v1.0: first release, 163 topics across six subjects, bookmarks, cheat sheet.
