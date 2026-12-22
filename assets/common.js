@@ -61,7 +61,7 @@ function chrome(active){
 }
 function footer(){
   document.body.insertAdjacentHTML('beforeend',
-    '<div class="wrap"><footer><span>The Study Hall \u2014 six subjects, one desk. <span class="ver">v2.1</span></span><span id="statline"></span></footer></div>');
+    '<div class="wrap"><footer><span>The Study Hall \u2014 six subjects, one desk. <span class="ver">v2.2</span></span><span id="statline"></span></footer></div>');
 }
 
 /* ---------------- topic renderer ---------------- */

@@ -72,6 +72,8 @@ Settings → Pages → Source: **Deploy from a branch** → Branch: **main** →
 
 ## Version
 
+**v2.2** (2026-12-22): Notebook stylus fixes for Android tablets: strokes the browser cuts off keep going, split-second pen dropouts are joined, palm touches are ignored while writing, the page no longer shifts mid-stroke, and a Stylus check readout.
+
 **v2.1** (2026-12-22): Smoother stylus lines in the Notebook (no more broken strokes), plus Pressure and Smoothing settings.
 
 **v2.0** (2026-12-21): Try-it-first problems on every topic, Concept boxes and second examples, 98 new topics (261 total), and the Notebook.

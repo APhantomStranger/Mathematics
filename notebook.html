@@ -86,6 +86,7 @@
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select></label>
+      <button id="diagbtn" title="Show what the stylus is reporting, to track down broken lines" aria-pressed="false">Stylus check</button>
     </div>
   </div>
 
@@ -100,8 +101,9 @@
     <span id="nbstatus" class="nbstatus" aria-live="polite"></span>
   </div>
 
+  <div id="nbdiag" class="nbdiag" hidden aria-live="polite"></div>
   <div class="nbdesk">
-    <div class="stage" id="stage">
+  <div class="stage" id="stage">
       <canvas id="bg" aria-hidden="true"></canvas>
       <canvas id="ink" aria-hidden="true"></canvas>
       <canvas id="fx" aria-label="Drawing surface"></canvas>

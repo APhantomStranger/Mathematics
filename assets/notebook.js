@@ -217,7 +217,7 @@ function compile(src){
   function expr(){ let l=term(); while(peek()==='+'||peek()==='-'){const op=s[i++]; const r=term(); const a=l; l=op==='+'?x=>a(x)+r(x):x=>a(x)-r(x);} return l; }
   try{ const f=expr(); if(i!==s.length)return null; f(1.234); return f; }catch(e){ return null; }
 }
-window.__nbCompile=compile;
+window.__nbCompile=compile; window.__nbDiag=()=>diag;
 
 /* ---------------- input ---------------- */
 let drawing=null;
@@ -252,57 +252,138 @@ function accept(e){
    so the canvas can tell the browser "never pan here" — otherwise the browser would
    sometimes grab a pen stroke as a scroll and cut the line off. */
 let finger=null;
-fx.addEventListener('pointerdown',e=>{
-  if(!accept(e)){ if(e.pointerType==='touch'&&!finger){finger={id:e.pointerId,y:e.clientY}; try{fx.setPointerCapture(e.pointerId)}catch(_){}} return; }
-  if(e.button&&e.button!==0)return;
-  e.preventDefault(); try{fx.setPointerCapture(e.pointerId)}catch(_){}
-  closeText();
+/* ---- stylus rescue + diagnostics ----
+   Cheap Android tablets drop pen strokes in three ways:
+   1. the browser cancels the pen pointer mid-stroke (pointercancel) — we keep the
+      stroke going from the raw touch events, which keep arriving;
+   2. the tip loses contact for a split second on a turn — a new touch-down right
+      where the line broke is joined back onto the same stroke;
+   3. the palm lands on the glass — touches are ignored while the pen is busy.
+   "Stylus check" shows which of these is happening. */
+const diag={last:'\u2014',strokes:0,lift:0,cancel:0,rescued:0,joined:0,implicit:0,palm:0};
+let lastEnd=null, lastPenAt=0, rescueT=0, diagT=0;
+const now=()=>performance.now();
+function diagShow(){
+  const d=$('nbdiag'); if(!d||d.hidden)return;
+  d.textContent='Last input: '+diag.last+'  \u00b7  strokes '+diag.strokes+'  \u00b7  ended by lifting '+diag.lift+
+    '  \u00b7  cut off by browser '+diag.cancel+' (kept going '+diag.rescued+')  \u00b7  gaps joined '+diag.joined+
+    '  \u00b7  missed pen-downs recovered '+diag.implicit+'  \u00b7  palm touches ignored '+diag.palm;
+}
+function noteInput(e){ diag.last=e.pointerType+(e.pointerType==='pen'?' \u00b7 pressure '+(+e.pressure||0).toFixed(2):''); if(!diagT)diagT=setTimeout(()=>{diagT=0;diagShow();},120); }
+const sigNow=()=>tool==='erase'?'e'+eraser:'p'+pen+color;
+function addPt(p,pp){
+  const t=now();
+  if(drawing.lastRaw){ const d=Math.hypot(p[0]-drawing.lastRaw[0],p[1]-drawing.lastRaw[1]), dt=Math.max(1,t-drawing.lastT); drawing.v=(drawing.v||0)*.7+(d/dt)*.3; }
+  drawing.lastRaw=p; drawing.lastT=t; drawing.raw=p;
+  /* adaptive smoothing: tiny wobbles get smoothed, real movement is followed closely,
+     so curves keep their shape even when the tablet sends few points */
+  const k0=drawing.tool==='erase'?1:SMOOTH[feel.smooth];
+  const gap=Math.hypot(p[0]-drawing.sx,p[1]-drawing.sy), k=k0+(1-k0)*Math.min(1,gap/10);
+  drawing.sx+=(p[0]-drawing.sx)*k; drawing.sy+=(p[1]-drawing.sy)*k;
+  const q=drawing.pts,n=q.length;
+  if(Math.hypot(drawing.sx-q[n-3],drawing.sy-q[n-2])<.8)return;
+  q.push(+drawing.sx.toFixed(1),+drawing.sy.toFixed(1),+pp.toFixed(2));
+}
+function startStroke(e){
   const p=toPage(e);
   if(tool==='text'){openText(p);return;}
   if(['line','arrow','rect','circle'].includes(tool)){
-    drawing={type:'shape',kind:tool,color,w:PENS[pen==='hl'?'medium':pen].w+1,a:snapPt(p),b:snapPt(p),id:e.pointerId};
+    drawing={type:'shape',kind:tool,color,w:PENS[pen==='hl'?'medium':pen].w+1,a:snapPt(p),b:snapPt(p),id:e.pointerId,lastAt:now()};
     return;
   }
-  if(tool==='erase'){drawing={type:'stroke',tool:'erase',w:ERASERS[eraser],pts:[+p[0].toFixed(1),+p[1].toFixed(1),.5],id:e.pointerId};}
-  else{const hl=pen==='hl'; drawing={type:'stroke',tool:hl?'hl':'pen',color,w:PENS[pen].w,pts:[+p[0].toFixed(1),+p[1].toFixed(1),+startP(e).toFixed(2)],id:e.pointerId};}
-  drawing.sx=p[0]; drawing.sy=p[1]; drawing.raw=p;
+  const t=now(), sig=sigNow(), L=lastEnd;
+  /* join onto the stroke that broke a moment ago, if the pen came back right where it left off */
+  if(L&&L.item===page.items[page.items.length-1]&&L.sig===sig&&t-L.t<160&&
+     Math.hypot(p[0]-L.x,p[1]-L.y)<Math.min(40,Math.max(12,L.v*(t-L.t)*1.6))){
+    const it=page.items.pop(); renderInk();
+    drawing=it; drawing.sig=sig; drawing.sx=p[0]; drawing.sy=p[1]; drawing.drawn=0;
+    drawing.pts.push(+p[0].toFixed(1),+p[1].toFixed(1),+easedP.toFixed(2));
+    diag.joined++;
+  }else if(tool==='erase'){
+    drawing={type:'stroke',tool:'erase',w:ERASERS[eraser],pts:[+p[0].toFixed(1),+p[1].toFixed(1),.5],sig,sx:p[0],sy:p[1]};
+  }else{
+    const hl=pen==='hl';
+    drawing={type:'stroke',tool:hl?'hl':'pen',color,w:PENS[pen].w,pts:[+p[0].toFixed(1),+p[1].toFixed(1),+startP(e).toFixed(2)],sig,sx:p[0],sy:p[1]};
+  }
+  drawing.id=e.pointerId; drawing.ptype=e.pointerType; drawing.raw=p; drawing.lastRaw=p; drawing.lastT=t; drawing.lastAt=t;
   schedule();
+}
+fx.addEventListener('pointerdown',e=>{
+  noteInput(e);
+  if(e.pointerType==='pen')lastPenAt=now();
+  if(!accept(e)){
+    if(e.pointerType==='touch'){
+      if(drawing||now()-lastPenAt<600){diag.palm++;diagShow();return;}      /* palm while writing */
+      if(!finger){finger={id:e.pointerId,y:e.clientY}; try{fx.setPointerCapture(e.pointerId)}catch(_){}}
+    }
+    return;
+  }
+  if(e.button&&e.button!==0)return;
+  e.preventDefault(); try{fx.setPointerCapture(e.pointerId)}catch(_){}
+  if(drawing){
+    if(drawing.rescue||now()-drawing.lastAt>1000)finish();                  /* stale stroke: close it */
+    else { if(e.pointerType==='touch'){diag.palm++;diagShow();} return; }  /* second contact: ignore */
+  }
+  closeText();
+  startStroke(e);
 });
 fx.addEventListener('pointermove',e=>{
   if(finger&&e.pointerId===finger.id){ const dy=e.clientY-finger.y; finger.y=e.clientY; window.scrollBy(0,-dy); return; }
-  if(!drawing){ if(tool==='erase'&&e.pointerType!=='touch')hoverEraser(toPage(e)); return; }
+  if(e.pointerType==='pen'){lastPenAt=now(); noteInput(e);}
+  if(!drawing){
+    /* pen is pressed on the glass but its pen-down never arrived: start anyway */
+    if(e.pointerType==='pen'&&(e.buttons&1)&&(tool==='pen'||tool==='erase')&&!finger){
+      try{fx.setPointerCapture(e.pointerId)}catch(_){}
+      diag.implicit++; closeText(); startStroke(e); return;
+    }
+    if(tool==='erase'&&e.pointerType!=='touch')hoverEraser(toPage(e));
+    return;
+  }
   if(e.pointerId!==drawing.id)return;
-  e.preventDefault();
+  e.preventDefault(); drawing.lastAt=now();
   if(drawing.type==='shape'){drawing.b=constrain(drawing.a,snapPt(toPage(e)),e.shiftKey,drawing.kind);schedule();return;}
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
-  const k=drawing.tool==='erase'?1:SMOOTH[feel.smooth];
-  for(const ev of (evs.length?evs:[e])){
-    const p=toPage(ev); drawing.raw=p;
-    drawing.sx+=(p[0]-drawing.sx)*k; drawing.sy+=(p[1]-drawing.sy)*k;
-    const pp=nextP(ev), q=drawing.pts, n=q.length;
-    if(Math.hypot(drawing.sx-q[n-3],drawing.sy-q[n-2])<.8)continue;
-    q.push(+drawing.sx.toFixed(1),+drawing.sy.toFixed(1),+pp.toFixed(2));
-  }
+  for(const ev of (evs.length?evs:[e])) addPt(toPage(ev),nextP(ev));
   schedule();
   if(tool==='erase')drawing.hover=toPage(e);
 });
 function finish(e){
   if(finger&&e&&e.pointerId===finger.id){finger=null;return;}
   if(!drawing||(e&&e.pointerId!==drawing.id))return;
+  clearTimeout(rescueT);
   const it=drawing; drawing=null;
   if(it.type==='stroke'&&it.raw){ const q=it.pts,n=q.length,r=it.raw;
     if(Math.hypot(r[0]-q[n-3],r[1]-q[n-2])>.5)q.push(+r[0].toFixed(1),+r[1].toFixed(1),q[n-1]); }
-  for(const k of ['id','sx','sy','raw','drawn','hover'])delete it[k];
+  const end=it.type==='stroke'?{t:now(),x:it.raw?it.raw[0]:it.pts[it.pts.length-3],y:it.raw?it.raw[1]:it.pts[it.pts.length-2],item:it,sig:it.sig,v:it.v||0}:null;
+  for(const k of ['id','sx','sy','raw','drawn','hover','sig','ptype','lastRaw','lastT','lastAt','v','rescue','rescued'])delete it[k];
   if(it.type==='shape'&&Math.hypot(it.b[0]-it.a[0],it.b[1]-it.a[1])<3){tx(fxx);fxx.clearRect(0,0,PW,PH);return;}
   if(it.type==='shape'){it.a=it.a.map(v=>+v.toFixed(1));it.b=it.b.map(v=>+v.toFixed(1));}
-  commit(it);
+  commit(it); lastEnd=end; diag.strokes=page.items.filter(x=>x.type==='stroke').length; diagShow();
 }
-fx.addEventListener('pointerup',finish);
-/* iPad/Safari: stop the long-press magnifier, text selection and Scribble from
-   stealing Apple Pencil strokes. Pointer events still arrive. */
-['touchstart','touchmove','touchend'].forEach(t=>fx.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));
-fx.addEventListener('contextmenu',e=>e.preventDefault());
-fx.addEventListener('pointercancel',finish);
+fx.addEventListener('pointerup',e=>{ if(drawing&&e.pointerId===drawing.id)diag.lift++; finish(e); });
+/* The browser took the pointer away mid-stroke. Keep the stroke alive on the raw
+   touch events (they keep coming), and close it when those stop. */
+function rescueWatch(){ if(!drawing||!drawing.rescue)return; if(now()-drawing.lastAt>400)finish(); else rescueT=setTimeout(rescueWatch,120); }
+fx.addEventListener('pointercancel',e=>{
+  if(finger&&e.pointerId===finger.id){finger=null;return;}
+  if(!drawing||e.pointerId!==drawing.id)return;
+  diag.cancel++; diagShow();
+  if(drawing.type!=='stroke'){finish(e);return;}
+  drawing.rescue=true; drawing.id=null; drawing.lastAt=now();
+  clearTimeout(rescueT); rescueT=setTimeout(rescueWatch,120);
+});
+fx.addEventListener('touchmove',e=>{
+  if(e.cancelable)e.preventDefault();
+  if(!drawing||!drawing.rescue)return;
+  const q=drawing.pts,n=q.length; let best=null,bd=1e9;
+  for(const t of e.changedTouches){const p=toPage(t),d=Math.hypot(p[0]-q[n-3],p[1]-q[n-2]); if(d<bd){bd=d;best=t;}}
+  if(!best||bd>120)return;
+  if(!drawing.rescued){drawing.rescued=true;diag.rescued++;diagShow();}
+  drawing.lastAt=now();
+  addPt(toPage(best),nextP({pointerType:drawing.ptype,pressure:best.force||0}));
+  schedule();
+},{passive:false});
+['touchend','touchcancel'].forEach(t=>fx.addEventListener(t,e=>{ if(e.cancelable)e.preventDefault(); if(drawing&&drawing.rescue&&!e.touches.length)finish(); },{passive:false}));
 fx.addEventListener('pointerleave',()=>{if(!drawing){tx(fxx);fxx.clearRect(0,0,PW,PH);}});
 
 let rafId=0;
@@ -390,6 +471,7 @@ function paintUI(){
   $('pgprev').disabled=book.cur===0; $('pgnext').disabled=book.cur===book.pages.length-1;
   $('pgtitle').value=page.title||'';
 }
+$('diagbtn').addEventListener('click',()=>{const d=$('nbdiag'); d.hidden=!d.hidden; $('diagbtn').classList.toggle('on',!d.hidden); $('diagbtn').setAttribute('aria-pressed',!d.hidden); diagShow();});
 $('pressure').value=feel.pressure; $('smooth').value=feel.smooth;
 $('pressure').addEventListener('change',e=>{feel.pressure=e.target.value; saveFeel(); setStatus('Pressure: '+e.target.selectedOptions[0].text);});
 $('smooth').addEventListener('change',e=>{feel.smooth=e.target.value; saveFeel(); setStatus('Smoothing: '+e.target.selectedOptions[0].text);});
