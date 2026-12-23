@@ -1,0 +1,165 @@
+registerSheet({
+id:'functions', sub:'Precalculus',
+title:'Functions',
+blurb:'What a function is, domain and range, composition, inverses, and why shifts inside the brackets go the "wrong" way.',
+intro:'A function is a machine: put in an input, get exactly one output. f(x) = x² is the machine that squares. Nearly everything in precalculus and calculus is about studying these machines: what goes in, what comes out, how to chain them, and how to run them backwards.',
+sections:[
+{h:'The basics', items:[
+{r:'One input → exactly one output', f:'f(x): each x gives one y.   Vertical line test.',
+ ex:['f(x) = 2x + 1: f(3) = 7','A circle x² + y² = 25 is NOT a function of x: x = 3 gives y = 4 and y = −4'],
+ why:'If one input could give two outputs, the machine would be unpredictable and you couldn’t write "f(3) =" anything. On a graph, a vertical line is all the points sharing one x. If it hits the graph twice, that x has two outputs.\n\nThe reverse is allowed: two inputs can share an output (x² gives 9 for both 3 and −3).',
+ life:'A vending machine: pressing B4 always gives the same snack (a function). Two buttons can give the same snack, but one button can’t give two different ones.'},
+{r:'Notation: f(x) means "f of x," not f times x', f:'f(a + h) means "put a + h into f"',
+ ex:['f(x) = x² → f(a + 1) = (a + 1)² = a² + 2a + 1','f(x) + 1 and f(x + 1) are different things'],
+ why:'The parentheses are the input slot. Whatever you put in replaces every x in the rule, the whole thing, in brackets.',
+ life:'Spreadsheet formulas work the same way: =SQRT(A2) feeds cell A2 into the square-root function.',
+ trap:'f(a + 1) ≠ f(a) + 1 and f(2x) ≠ 2f(x) in general.'},
+{r:'Domain: the inputs that make sense', f:'Avoid: dividing by 0, even roots of negatives, logs of non-positives',
+ ex:['f(x) = 1/(x − 2): domain x ≠ 2','g(x) = √(x − 5): domain x ≥ 5','h(x) = ln(x + 1): domain x > −1'],
+ why:'Those are the three operations with forbidden inputs in real numbers. Find where each would break and remove those x-values. The range is the set of outputs the machine actually produces.',
+ life:'A cost function for making t-shirts only accepts whole, non-negative numbers of shirts: that’s its real-world domain.'}
+]},
+{h:'Combining functions', items:[
+{r:'Composition: feed one function into another', f:'(f ∘ g)(x) = f(g(x))   (do g first)',
+ ex:['f(x) = x², g(x) = x + 3: f(g(x)) = (x + 3)², g(f(x)) = x² + 3','f(g(2)) = f(5) = 25'],
+ why:'The output of g becomes the input of f, like an assembly line. Order matters because the machines do different things: squaring then adding 3 isn’t adding 3 then squaring. Read f(g(x)) from the inside out.',
+ life:'Currency exchange then a fee: convert dollars to euros (g), then subtract a €2 fee (f). Doing it in the other order gives a different amount.',
+ trap:'f ∘ g is not f × g. The ring means "plug in," not multiply.'},
+{r:'Inverse functions undo each other', f:'f⁻¹(f(x)) = x  and  f(f⁻¹(x)) = x',
+ ex:['f(x) = 2x + 3 → f⁻¹(x) = (x − 3)/2','f(x) = x³ → f⁻¹(x) = ∛x','eˣ and ln x are inverses'],
+ why:'An inverse runs the machine backwards: multiply by 2 and add 3 is undone by subtracting 3 and dividing by 2 (reverse order, opposite operations).\n\nTo find it: write y = f(x), swap x and y (inputs and outputs trade roles), then solve for y. The graph of f⁻¹ is f mirrored across the line y = x, because every point (a, b) becomes (b, a).',
+ life:'Celsius → Fahrenheit is F = 1.8C + 32; the inverse, C = (F − 32)/1.8, converts back.',
+ trap:'f⁻¹(x) is NOT 1/f(x). The −1 means "inverse function," not a reciprocal.'},
+{r:'Only one-to-one functions have inverses', f:'Horizontal line test',
+ ex:['x² fails (2 and −2 both give 4), so we restrict to x ≥ 0 to get √x'],
+ why:'Running backwards from output 4, which input do you return to, 2 or −2? The inverse would have two outputs and wouldn’t be a function. Restricting the domain removes the ambiguity.',
+ life:'You can’t "un-hash" a password: many inputs map to similar outputs by design.'}
+]},
+{h:'Transformations', items:[
+{r:'Outside changes move y the way you’d expect', f:'f(x) + k: up k      a·f(x): stretch vertically by a      −f(x): flip over x-axis',
+ ex:['x² + 3 is x² raised 3','2x² is twice as tall','−x² is upside down'],
+ why:'These act on the output. Adding k adds k to every height; multiplying by a multiplies every height by a. What you do to y is what happens to y.',
+ life:'Adding a $5 shipping fee to every price shifts the whole price list up by 5.'},
+{r:'Inside changes act on x and go the "opposite" way', f:'f(x − h): RIGHT h      f(bx): squeeze horizontally by b      f(−x): flip over y-axis',
+ ex:['(x − 2)² is x² moved RIGHT 2','√(2x) reaches each height at half the x'],
+ why:'Ask where the graph does what it used to do at 0. For f(x − 2), the input is 0 when x = 2, so everything happens 2 units later, to the right. You have to feed in a bigger x to get the same result.\n\nFor f(2x), x = 3 already feeds in 6, so the graph reaches every value twice as fast and gets squeezed toward the y-axis.',
+ life:'A video delayed by 2 seconds: what originally happened at time t now happens at t + 2, so the event function is f(t − 2).'},
+{r:'Even and odd functions', f:'even: f(−x) = f(x) (mirror in y-axis)     odd: f(−x) = −f(x) (180° rotation)',
+ ex:['x², cos x, |x| are even','x³, sin x, 1/x are odd','x² + x is neither'],
+ why:'Even powers wipe out the sign: (−x)² = x². Odd powers keep it: (−x)³ = −x³. So functions built only from even powers are even, and only odd powers are odd. Knowing the symmetry halves the work when graphing or integrating.',
+ life:'A symmetric arch bridge is modelled by an even function.'}
+]}
+]});
+
+registerSheet({
+id:'explog', sub:'Precalculus',
+title:'Exponentials & Logarithms',
+blurb:'Growth and decay, what a log actually asks, why the log laws are the exponent laws in reverse, plus compound interest and the rule of 72.',
+intro:'Exponential functions multiply by the same factor every step: doubling, compounding, decay. Logarithms answer the reverse question: how many steps does it take? log₂ 8 = 3 because you multiply 2 three times to reach 8. Every log law is an exponent law read backwards.',
+sections:[
+{h:'Exponential growth and decay', items:[
+{r:'Exponential means "multiply by the same factor each step"', f:'y = a · bᵗ   (b > 1 grows, 0 < b < 1 decays)',
+ ex:['Doubling from 100: 100 · 2ᵗ → 100, 200, 400, 800…','Losing 20% a year: V = 30000 · 0.8ᵗ'],
+ why:'Linear growth adds the same amount each step; exponential growth multiplies by the same amount. After t steps you have multiplied by b, t times: bᵗ. a is the starting amount, because b⁰ = 1.',
+ life:'A $30,000 car that loses 20% a year is worth 30000 × 0.8³ = $15,360 after 3 years.'},
+{r:'Compound interest', f:'A = P(1 + r/n)ⁿᵗ      continuous: A = Peʳᵗ',
+ ex:['$1000 at 6% compounded monthly for 10 years: 1000(1.005)¹²⁰ ≈ $1819.40','Continuously: 1000e^0.6 ≈ $1822.12'],
+ why:'Each period the balance is multiplied by (1 + r/n): you keep all of it and add the interest rate for that period. Over t years there are n·t periods.\n\nAs compounding gets more frequent (n → ∞), (1 + r/n)ⁿ approaches eʳ. That limit is where the number e ≈ 2.71828 comes from.',
+ life:'Credit card debt at 24% compounded monthly grows to 1.02¹² ≈ 1.268 times in a year: that’s 26.8%, not 24%.'},
+{r:'The rule of 72', f:'doubling time ≈ 72 / (percent rate)',
+ ex:['At 6%: about 12 years to double','At 9%: about 8 years'],
+ why:'Solving 2 = (1 + r)ᵗ gives t = ln 2 / ln(1 + r). For small r, ln(1 + r) ≈ r, so t ≈ 0.693/r. With r as a percent that’s 69.3/rate, and 72 is used because it’s close and divides evenly by 2, 3, 4, 6, 8, 9 and 12.',
+ life:'Inflation of 3% halves the buying power of cash in about 24 years.'}
+]},
+{h:'Logarithms', items:[
+{r:'A logarithm is an exponent', f:'log_b(x) = y   means   bʸ = x',
+ ex:['log₂ 8 = 3 since 2³ = 8','log₁₀ 1000 = 3','log₅ (1/25) = −2','ln x = log_e x'],
+ why:'A log asks: "b to what power gives x?" It’s the inverse of the exponential function, the undo button for bˣ. That’s why logs are used to solve equations where the unknown is in the exponent.',
+ life:'The Richter, decibel and pH scales are logs. A magnitude 7 quake has 10× the shaking amplitude of a magnitude 6, because each step is one more power of 10.'},
+{r:'Logs of 1 and of the base', f:'log_b 1 = 0      log_b b = 1      log_b(bˣ) = x      b^(log_b x) = x',
+ ex:['ln 1 = 0','log 10 = 1','ln(e⁵) = 5','10^(log 7) = 7'],
+ why:'b⁰ = 1 and b¹ = b. The last two say that log and exponential undo each other, which is what inverse functions do.',
+ life:'A sound at the reference intensity (ratio 1) is 10 log(1) = 0 dB.'},
+{r:'Product law: log of a product = sum of logs', f:'log_b(MN) = log_b M + log_b N',
+ ex:['log₂(8 × 4) = 3 + 2 = 5 = log₂ 32 ✓','log 200 = log 2 + log 100 ≈ 0.301 + 2'],
+ why:'Write M = bᵐ and N = bⁿ, so log M = m and log N = n. Then MN = bᵐ · bⁿ = bᵐ⁺ⁿ by the exponent product rule, so log(MN) = m + n. Multiplying numbers adds their exponents, and logs are exponents.',
+ life:'Before calculators, slide rules and log tables turned hard multiplication into easy addition this way.'},
+{r:'Quotient law', f:'log_b(M/N) = log_b M − log_b N',
+ ex:['log₃(81/9) = 4 − 2 = 2 ✓'],
+ why:'Division subtracts exponents (bᵐ/bⁿ = bᵐ⁻ⁿ), so logs subtract.',
+ life:'The decibel difference between two sounds is 10 log(I₁/I₂) = 10(log I₁ − log I₂).'},
+{r:'Power law: exponents come down in front', f:'log_b(Mᵏ) = k · log_b M',
+ ex:['log₂(8⁵) = 5 · 3 = 15','Solve 2ˣ = 50: x ln 2 = ln 50 → x = ln 50/ln 2 ≈ 5.64'],
+ why:'Mᵏ = (bᵐ)ᵏ = bᵐᵏ by the power-of-a-power rule, so its log is mk = k · log M. This is the law that rescues an x stuck in an exponent: take the log of both sides and the x comes down where you can solve for it.',
+ life:'How long until $1000 at 5% becomes $3000? 1.05ᵗ = 3 → t = ln 3/ln 1.05 ≈ 22.5 years.'},
+{r:'Change of base', f:'log_b x = ln x / ln b = log x / log b',
+ ex:['log₂ 50 = ln 50/ln 2 ≈ 5.644'],
+ why:'Let y = log_b x, so bʸ = x. Take ln of both sides: y ln b = ln x, so y = ln x/ln b. Calculators only have ln and log₁₀, and this lets them compute any base.',
+ life:'Computer scientists need log₂ (how many times you can halve something), and this is how they get it.'},
+{r:'What logs don’t do', f:'log(M + N) ≠ log M + log N      (log M)/(log N) ≠ log(M/N)',
+ ex:['log(10 + 10) = log 20 ≈ 1.30, but log 10 + log 10 = 2'],
+ why:'The laws come from exponent rules, which are about multiplying powers. There’s no exponent rule for adding powers (2³ + 2⁴ isn’t a single power of 2), so there’s no log rule for sums.',
+ life:'Two 60 dB speakers together are about 63 dB, not 120 dB.'}
+]}
+]});
+
+registerSheet({
+id:'trig', sub:'Trigonometry',
+title:'Trigonometry',
+blurb:'SOH-CAH-TOA, the unit circle, special triangles, radians, the big identities, and the laws of sines and cosines, each with its reason.',
+intro:'Trigonometry links angles to lengths. Its whole foundation is a single fact: similar triangles have the same proportions. That’s why the ratio of two sides of a right triangle depends only on the angle, not on how big the triangle is.',
+sections:[
+{h:'Right triangles', items:[
+{r:'SOH-CAH-TOA', f:'sin θ = opposite/hypotenuse     cos θ = adjacent/hypotenuse     tan θ = opposite/adjacent',
+ ex:['A 3-4-5 triangle: angle opposite the 3 has sin = 3/5, cos = 4/5, tan = 3/4'],
+ why:'All right triangles with the same acute angle are similar: they’re scaled copies of each other. Scaling multiplies every side by the same factor, so the ratio of any two sides stays the same. Each ratio is therefore a property of the angle alone, and sin, cos and tan are just names for those ratios.',
+ life:'Standing 50 m from a tree, you measure the angle to its top as 35°. Height = 50 × tan 35° ≈ 35 m. No climbing needed.'},
+{r:'Tangent is sine over cosine', f:'tan θ = sin θ / cos θ',
+ ex:['tan 45° = (√2/2)/(√2/2) = 1'],
+ why:'(opp/hyp)/(adj/hyp) = opp/adj. The hypotenuses cancel.',
+ life:'Tangent is the slope of a line at angle θ: a 45° ramp has slope 1.'},
+{r:'The special triangles', f:'30-60-90 sides 1 : √3 : 2      45-45-90 sides 1 : 1 : √2',
+ ex:['sin 30° = 1/2, cos 30° = √3/2','sin 45° = cos 45° = √2/2','sin 60° = √3/2, tan 60° = √3'],
+ why:'45-45-90: half of a square cut along its diagonal. Legs 1 and 1, so the hypotenuse is √(1 + 1) = √2.\n\n30-60-90: half of an equilateral triangle with side 2. Cutting it down the middle gives a short side of 1, a hypotenuse of 2, and a height of √(4 − 1) = √3.\n\nDraw these two triangles and you never have to memorise the table.',
+ life:'A ladder at 60° against a wall reaches √3/2 ≈ 87% of its length up the wall.'}
+]},
+{h:'The unit circle and radians', items:[
+{r:'On the unit circle, (cos θ, sin θ) is the point', f:'point at angle θ on x² + y² = 1 is (cos θ, sin θ)',
+ ex:['θ = 90°: (0, 1) → cos 90° = 0, sin 90° = 1','θ = 180°: (−1, 0)'],
+ why:'Draw a radius of length 1 at angle θ and drop a perpendicular to the x-axis. That makes a right triangle with hypotenuse 1, so the adjacent side is cos θ ÷ 1 and the opposite side is sin θ ÷ 1. The point’s coordinates are exactly cos and sin.\n\nThis lets sin and cos be defined for any angle, even 200° or −30°, where there’s no right triangle.',
+ life:'A Ferris wheel seat’s height over time follows sin: up, over the top, down, along the bottom, repeat.'},
+{r:'Signs by quadrant: All Students Take Calculus', f:'QI all +,  QII sin +,  QIII tan +,  QIV cos +',
+ ex:['sin 150° = +1/2','cos 150° = −√3/2','tan 225° = +1'],
+ why:'cos is the x-coordinate and sin is the y-coordinate. In quadrant II, x < 0 and y > 0, so only sin is positive. In QIII both are negative, so tan = sin/cos is positive. Sign questions are really "which way are x and y pointing?"',
+ life:'Navigation: heading 150° means moving west (cos < 0) and north (sin > 0) in math convention.'},
+{r:'Radians measure angle by arc length', f:'π radians = 180°      θ (rad) = arc length / radius      s = rθ',
+ ex:['90° = π/2','1 rad ≈ 57.3°','An arc of angle 2 rad on a 5 cm circle is 10 cm long'],
+ why:'A radian is the angle whose arc is exactly one radius long. A full circle has circumference 2πr, so it contains 2π radius-lengths: 360° = 2π rad.\n\nRadians make formulas clean (s = rθ, and later d/dx sin x = cos x) because they measure angle in the circle’s own units instead of the arbitrary 360.',
+ life:'A bike wheel of radius 0.35 m turning 10 rad travels 3.5 m.'}
+]},
+{h:'Identities', items:[
+{r:'Pythagorean identity', f:'sin²θ + cos²θ = 1',
+ ex:['If sin θ = 3/5 (QI), cos θ = √(1 − 9/25) = 4/5','Also: 1 + tan²θ = sec²θ'],
+ why:'(cos θ, sin θ) lies on the unit circle x² + y² = 1. Substitute and you’re done. It’s the Pythagorean theorem on a triangle with hypotenuse 1. Divide every term by cos²θ to get 1 + tan²θ = sec²θ.',
+ life:'Knowing a roof pitch’s sine gives you its cosine without measuring again.'},
+{r:'Angle sum formulas', f:'sin(A ± B) = sin A cos B ± cos A sin B      cos(A ± B) = cos A cos B ∓ sin A sin B',
+ ex:['sin 75° = sin(45° + 30°) = (√2/2)(√3/2) + (√2/2)(1/2) = (√6 + √2)/4'],
+ why:'Stack the angle-B triangle on top of the angle-A triangle and track the coordinates of the far corner; the pieces add exactly this way. (Rotating a point by A, then by B, is a rotation by A + B, and these formulas are what that rotation does to its coordinates.)',
+ life:'They give exact values for angles that aren’t special (15°, 75°), and power the signal-mixing math in radios.',
+ trap:'sin(A + B) ≠ sin A + sin B. sin 60° ≠ sin 30° + sin 30° = 1.'},
+{r:'Double angle formulas', f:'sin 2θ = 2 sin θ cos θ      cos 2θ = cos²θ − sin²θ = 1 − 2sin²θ = 2cos²θ − 1',
+ ex:['A projectile’s range is (v²/g) sin 2θ, largest when 2θ = 90°, i.e. θ = 45°'],
+ why:'Set A = B = θ in the sum formulas. The other forms of cos 2θ come from swapping cos² = 1 − sin² using the Pythagorean identity.',
+ life:'Why 45° is the best angle to throw for distance (ignoring air).'}
+]},
+{h:'Any triangle', items:[
+{r:'Law of sines', f:'a/sin A = b/sin B = c/sin C',
+ ex:['A = 40°, B = 60°, a = 10: b = 10 sin 60°/sin 40° ≈ 13.5'],
+ why:'Drop the height h from one corner. From one side, h = b sin A; from the other, h = a sin B. Set equal: b sin A = a sin B, which rearranges to a/sin A = b/sin B. The biggest angle faces the biggest side.',
+ life:'Surveyors find the distance to a far landmark by measuring two angles and one baseline. That’s triangulation.'},
+{r:'Law of cosines', f:'c² = a² + b² − 2ab cos C',
+ ex:['a = 5, b = 8, C = 60°: c² = 25 + 64 − 40 = 49 → c = 7','C = 90° gives cos C = 0: Pythagoras'],
+ why:'It’s Pythagoras with a correction term. When C is exactly 90°, cos C = 0 and you get a² + b² = c². Open C wider and c gets longer (cos goes negative, so you add); close it and c gets shorter. The term −2ab cos C measures how far from square the angle is.',
+ life:'Two ships leave port 60° apart at 5 and 8 knots. After 1 hour they’re 7 nautical miles apart.'}
+]}
+]});

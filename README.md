@@ -18,6 +18,8 @@ Live site: `https://APhantomStranger.github.io/Mathematics/`
 - **Another example**
 - **Where people slip** — the common trap
 
+There is a **Cheat Sheets** section (`cheatsheets.html`): 22 reference sheets where every rule comes with worked examples, the reason it works, and a real-life use, plus an interactive multiplication table.
+
 There is also a **Notebook** (`notebook.html`): a stylus-friendly canvas with four pens,
 four colours, three erasers, graph / dot / lined / axes paper, shapes, a math-symbol
 text tool, a function grapher, undo/redo, multiple pages, autosave and PNG export.
@@ -45,6 +47,8 @@ linear-algebra.html
 differential-equations.html
 bookmarks.html                 saved topics (max 40)
 notebook.html                  stylus notebook
+cheatsheets.html               cheat sheet index + every sheet (assets/sheets.js, assets/sheets/*.js)
+rules-of-math.html             the original Rules of Math cheat sheet
 search.html                    search across all subjects
 assets/
   style.css                    all styling
@@ -71,6 +75,8 @@ python -m http.server 8000
 Settings → Pages → Source: **Deploy from a branch** → Branch: **main** → Folder: **/ (root)**.
 
 ## Version
+
+**v2.3** (2026-12-23): Cheat Sheets section: 21 new sheets (206 rules, each with examples, why it works and a real-life use), an interactive 12 × 12 times table, and the original Rules of Math sheet, all linked from the homepage and top menu.
 
 **v2.2** (2026-12-22): Notebook stylus fixes for Android tablets: strokes the browser cuts off keep going, split-second pen dropouts are joined, palm touches are ignored while writing, the page no longer shifts mid-stroke, and a Stylus check readout.
 

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rules of Math, Explained</title>
+<meta name="claude:search" content="A friendly, large-type cheat sheet of 40 core rules of arithmetic and algebra, from the commutative property to the fundamental theorem of algebra. Each rule gets the formula, a plain-English meaning, and a short proof of why it is true. Written in Comic Sans with color-coded sections for exponents, fractions, factoring and equality. A reference card or rule book for someone relearning basic math.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a stack of friendly index cards, one per rule, grouped into colored chapters, with a sticky chapter rail. */
+:root{
+  --paper:#F2F4FD;
+  --card:#FFFFFF;
+  --ink:#232946;
+  --ink2:#51577A;
+  --grape:#6B4BCC;
+  --teal:#0E8C78;
+  --coral:#D8456B;
+  --sun:#C77A08;
+  --line:#DCE0F5;
+  --shadow:rgba(35,41,70,.09);
+  --fun:"Comic Sans MS","Comic Neue","Chalkboard SE","Segoe Print",cursive;
+  --body:"Nunito",-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#15172B;--card:#1E2140;--ink:#EDEFFA;--ink2:#A9AFD4;
+    --grape:#AE9BF5;--teal:#49C9AE;--coral:#FF8FAC;--sun:#F0B457;
+    --line:#2E3356;--shadow:rgba(0,0,0,.35);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15172B;--card:#1E2140;--ink:#EDEFFA;--ink2:#A9AFD4;
+  --grape:#AE9BF5;--teal:#49C9AE;--coral:#FF8FAC;--sun:#F0B457;
+  --line:#2E3356;--shadow:rgba(0,0,0,.35);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 100px}
+
+header{padding:54px 0 30px;text-align:center}
+.hi{display:inline-block;font-family:var(--fun);font-size:15px;background:var(--grape);color:#fff;padding:6px 16px;border-radius:30px;margin-bottom:18px}
+h1{font-family:var(--fun);font-size:clamp(34px,6vw,58px);line-height:1.1;margin:0;text-wrap:balance}
+header p{font-size:20px;color:var(--ink2);max-width:40ch;margin:16px auto 0;text-wrap:balance}
+
+nav.rail{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0;margin-bottom:26px;border-bottom:2px dashed var(--line)}
+.rail-in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+nav.rail a{font-family:var(--fun);font-size:15px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:5px 14px}
+nav.rail a:hover{border-color:var(--grape);color:var(--grape)}
+nav.rail a:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+
+.chapter{margin:46px 0 22px;display:flex;align-items:center;gap:14px}
+.chapter h2{font-family:var(--fun);font-size:clamp(25px,3.6vw,34px);margin:0;color:var(--c);text-wrap:balance}
+.chapter .bar{flex:1;height:4px;border-radius:3px;background:var(--c);opacity:.3}
+.sec{scroll-margin-top:78px}
+.sec-note{font-size:18px;color:var(--ink2);margin:-8px 0 22px;max-width:70ch}
+
+.grid{display:grid;gap:18px}
+.rule{background:var(--card);border:2px solid var(--line);border-left:7px solid var(--c);border-radius:14px;padding:22px 24px;box-shadow:0 2px 0 var(--shadow)}
+.rule h3{font-family:var(--fun);font-size:22px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px;text-wrap:balance}
+.num{font-family:var(--fun);font-size:15px;color:#fff;background:var(--c);border-radius:50%;width:30px;height:30px;min-width:30px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.math{font-family:var(--fun);font-size:21px;background:var(--paper);border:2px dashed var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.rule p{margin:10px 0 0}
+.lbl{font-family:var(--fun);font-size:15px;color:var(--c);display:block;margin-bottom:-6px;margin-top:14px}
+.why{border-top:2px dashed var(--line);margin-top:16px;padding-top:4px}
+.why .steps{font-family:var(--fun);font-size:18px;background:var(--paper);border-radius:10px;padding:12px 16px;margin:10px 0 0;overflow-x:auto}
+.why .steps div{white-space:nowrap}
+.tip{background:var(--paper);border-radius:10px;padding:11px 15px;margin-top:14px;font-size:17.5px;color:var(--ink2)}
+.tip b{color:var(--ink)}
+code{font-family:var(--fun);font-size:1.03em;background:var(--paper);padding:1px 6px;border-radius:5px}
+
+footer{margin-top:60px;text-align:center;font-size:17px;color:var(--ink2);border-top:2px dashed var(--line);padding-top:26px}
+footer b{font-family:var(--fun);color:var(--ink);font-size:19px}
+@media (max-width:620px){
+  body{font-size:18px}
+  .rule{padding:18px 16px}
+  .math{font-size:18px}
+}
+
+/* phone fit: let wide proof steps scroll inside their card instead of widening the page */
+.rule{min-width:0;max-width:100%}
+.why .steps{overflow-x:auto;max-width:100%}
+.math{max-width:100%}
+</style>
+</head>
+<body>
+<a href="cheatsheets.html" style="position:fixed;top:12px;left:12px;z-index:100;background:#090909;color:#F4EFE4;border:1px solid #E77500;border-radius:3px;padding:7px 12px;font:600 14px/1 'Nunito',-apple-system,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">&larr; All cheat sheets</a>
+
+<div class="wrap">
+
+<header>
+  <div class="hi">nobody is born knowing this stuff</div>
+  <h1>The Rules of Math,<br>and Why They're True</h1>
+  <p>40 rules that everything else is built from. Each one gets a plain explanation and a short proof, because "just memorize it" is how math stops making sense.</p>
+</header>
+
+<nav class="rail"><div class="rail-in">
+  <a href="#basics">The Big 10</a>
+  <a href="#zero">Zero &amp; One</a>
+  <a href="#negatives">Negatives</a>
+  <a href="#equality">Equations</a>
+  <a href="#exponents">Exponents</a>
+  <a href="#fractions">Fractions</a>
+  <a href="#factoring">Factoring</a>
+  <a href="#famous">The Famous Ones</a>
+</div></nav>
+
+<section class="sec" id="basics" style="--c:var(--grape)">
+<div class="chapter"><h2>Chapter 1 · The Big 10</h2><div class="bar"></div></div>
+<p class="sec-note">These are the <em>axioms</em> — the rules nobody proves because everything else gets proven <em>from</em> them. Mathematicians call this collection a "field." You can call it the house rules.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">1</span> Commutative Property of Addition</h3>
+<div class="math">a + b = b + a</div>
+<p>Order doesn't matter when you add. 3 + 5 and 5 + 3 both land on 8.</p>
+<span class="lbl">why it works</span>
+<p>Picture 3 coins in your left hand and 5 in your right. Walking around the table to view them from the other side doesn't create or destroy a coin. Addition is just <em>gathering</em>, and a pile doesn't care what order things fell into it.</p>
+<div class="tip"><b>Careful:</b> this does <em>not</em> work for subtraction. 7 − 3 = 4 but 3 − 7 = −4. Those are different numbers.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">2</span> Commutative Property of Multiplication</h3>
+<div class="math">a · b = b · a</div>
+<p>Order doesn't matter when you multiply either. 4 · 7 = 7 · 4.</p>
+<span class="lbl">why it works</span>
+<p>Draw 4 rows of 7 dots. Now tilt your head 90°. Same picture, but it's 7 rows of 4. You didn't add or remove a single dot — you changed your viewing angle. Multiplication is an area, and a rectangle has the same area whichever side you call the width.</p>
+<div class="tip"><b>Careful:</b> also fails for division. 10 ÷ 2 = 5, but 2 ÷ 10 = 0.2.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">3</span> Associative Property of Addition</h3>
+<div class="math">(a + b) + c = a + (b + c)</div>
+<p>When adding three or more things, it doesn't matter which pair you do first.</p>
+<span class="lbl">why it works</span>
+<p>This is different from commutative — nothing is changing <em>order</em>, only <em>grouping</em>. Three puddles of water merging into one: whether the first two merge before the third arrives, or the last two merge first, you end up with the same puddle. Addition combines things, and combining is blind to the sequence of merges.</p>
+<div class="why">
+<span class="lbl">see it</span>
+<div class="steps">
+<div>(2 + 3) + 4 &nbsp;=&nbsp; 5 + 4 &nbsp;=&nbsp; 9</div>
+<div>2 + (3 + 4) &nbsp;=&nbsp; 2 + 7 &nbsp;=&nbsp; 9 ✓</div>
+</div>
+</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">4</span> Associative Property of Multiplication</h3>
+<div class="math">(a · b) · c = a · (b · c)</div>
+<p>Same deal for multiplying. Group them however you like.</p>
+<span class="lbl">why it works</span>
+<p>Build a box 2 × 3 × 4 out of sugar cubes. You can count it as 6 layers of 4, or as 2 slabs of 12. The box doesn't change shape based on how you choose to count it — there are 24 cubes either way. Multiplication of three numbers is a volume, and volume doesn't care about your counting strategy.</p>
+<div class="tip"><b>Use it:</b> this is why <code>25 · 17 · 4</code> is easy. Regroup it as <code>(25 · 4) · 17 = 100 · 17 = 1700</code>.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">5</span> The Distributive Property</h3>
+<div class="math">a(b + c) = ab + ac</div>
+<p>The single most used rule in all of algebra. A factor outside a parenthesis must multiply <strong>every</strong> term inside.</p>
+<span class="lbl">why it works</span>
+<p>Say b + c is the length of a wall made of two sections, and a is its height. The total area is a(b + c). But you could also paint each section separately and add: ab + ac. Same wall, same paint. The parenthesis is just saying "treat these two sections as one wall first."</p>
+<div class="why">
+<span class="lbl">see it</span>
+<div class="steps">
+<div>3(10 + 2) &nbsp;=&nbsp; 3 · 12 &nbsp;=&nbsp; 36</div>
+<div>3 · 10 + 3 · 2 &nbsp;=&nbsp; 30 + 6 &nbsp;=&nbsp; 36 ✓</div>
+</div>
+</div>
+<div class="tip"><b>This is also long multiplication.</b> When you compute 43 × 27 you're really doing 43(20 + 7) = 860 + 301. You've been distributing since third grade.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">6</span> Additive Identity</h3>
+<div class="math">a + 0 = a</div>
+<p>Zero is the "do nothing" number for addition. Add it and nothing happens.</p>
+<span class="lbl">why it works</span>
+<p>This is basically zero's job description. Zero means "none," and adding none of something leaves you exactly where you were. Every operation has one of these do-nothing elements, and finding it tells you a lot about the operation.</p>
+<div class="tip"><b>Secretly useful:</b> you can add 0 anywhere you like, in disguise. Writing <code>x² + 6x</code> as <code>x² + 6x + 9 − 9</code> adds zero, changes nothing, and is the whole trick behind completing the square.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">7</span> Multiplicative Identity</h3>
+<div class="math">a · 1 = a</div>
+<p>One is the "do nothing" number for multiplication.</p>
+<span class="lbl">why it works</span>
+<p>Multiplying by 1 means taking one copy of the thing. One copy of 7 is 7. You scaled it by a factor that doesn't scale.</p>
+<div class="tip"><b>Secretly useful:</b> 1 can wear a costume. <code>5/5</code>, <code>x/x</code>, and <code>(a+b)/(a+b)</code> are all just 1. Multiplying by a disguised 1 is how every fraction gets rewritten, simplified, or given a common denominator.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">8</span> Additive Inverse</h3>
+<div class="math">a + (−a) = 0</div>
+<p>Every number has an opposite, and a number plus its opposite cancels to nothing.</p>
+<span class="lbl">why it works</span>
+<p>This is the definition of "opposite." On the number line, −a is the same distance from zero as a, just on the other side. Walk 7 steps right, then 7 steps left: you're back at the start. The two trips erase each other.</p>
+<div class="tip"><b>This is why solving works.</b> When you "subtract 5 from both sides," you're really adding −5 so it cancels the +5 into a clean 0.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">9</span> Multiplicative Inverse (Reciprocal)</h3>
+<div class="math">a · (1/a) = 1 &nbsp;&nbsp; (as long as a ≠ 0)</div>
+<p>Every number except zero has a reciprocal, and multiplying them gives 1.</p>
+<span class="lbl">why it works</span>
+<p>Flip the fraction and the top and bottom are identical: <code>(3/4) · (4/3) = 12/12 = 1</code>. The reciprocal is built specifically to cancel its partner.</p>
+<div class="tip"><b>Why zero is excluded:</b> you'd need a number where <code>0 · ? = 1</code>. But zero times anything is zero, so no such number exists. See rule 11.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">10</span> Closure</h3>
+<div class="math">a + b and a · b are still real numbers</div>
+<p>Add or multiply two real numbers and you get a real number back. You never fall off the edge of the number system.</p>
+<span class="lbl">why it works</span>
+<p>It sounds too obvious to state, but it isn't always true! The whole numbers are <em>not</em> closed under division: 3 ÷ 4 isn't a whole number, which is exactly why fractions had to be invented. Each time a system wasn't closed, mathematicians built a bigger one. Negatives exist because whole numbers weren't closed under subtraction.</p>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="zero" style="--c:var(--teal)">
+<div class="chapter"><h2>Chapter 2 · Zero and One</h2><div class="bar"></div></div>
+<p class="sec-note">Zero is the weirdest number we have. It breaks division, it makes multiplication collapse, and it's the single most useful thing in algebra. Here's its whole personality.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">11</span> Multiplication by Zero</h3>
+<div class="math">a · 0 = 0</div>
+<p>Anything times zero is zero. No exceptions.</p>
+<span class="lbl">why it works</span>
+<p>Zero groups of 7 is nothing — you never picked up a single group. But here's a real proof from the axioms:</p>
+<div class="why">
+<div class="steps">
+<div>a · 0 = a · (0 + 0) &nbsp;&nbsp;<span style="opacity:.6">since 0 + 0 = 0</span></div>
+<div>a · 0 = a · 0 + a · 0 &nbsp;&nbsp;<span style="opacity:.6">distribute</span></div>
+<div>0 &nbsp;= a · 0 &nbsp;&nbsp;<span style="opacity:.6">subtract a·0 from both sides</span></div>
+</div>
+</div>
+<p>So <code>a · 0</code> has to be 0. It isn't a convention someone picked — it's forced by the distributive property.</p>
+</div>
+
+<div class="rule">
+<h3><span class="num">12</span> The Zero Product Property</h3>
+<div class="math">If a · b = 0, then a = 0 or b = 0</div>
+<p>If a product equals zero, at least one of the things being multiplied <em>must</em> be zero.</p>
+<span class="lbl">why it works</span>
+<p>Suppose a isn't zero. Then it has a reciprocal, so multiply both sides by <code>1/a</code>: you get <code>b = 0</code>. So if a isn't zero, b has to be. There's no way for two nonzero numbers to sneak up on zero.</p>
+<div class="tip"><b>This is why factoring solves equations.</b> Turn <code>x² − 5x + 6 = 0</code> into <code>(x−2)(x−3) = 0</code> and this rule says one of those parentheses is zero. So x = 2 or x = 3. Without this property, factoring would be pointless.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">13</span> Zero Divided by Something</h3>
+<div class="math">0 ÷ a = 0 &nbsp;&nbsp; (a ≠ 0)</div>
+<p>Zero split into any number of piles gives empty piles.</p>
+<span class="lbl">why it works</span>
+<p>Division asks "what times a gives 0?" The answer is 0, because <code>0 · a = 0</code>. Share nothing between 5 people and everyone gets nothing.</p>
+</div>
+
+<div class="rule">
+<h3><span class="num">14</span> Division BY Zero is Undefined</h3>
+<div class="math">a ÷ 0 = ✗ &nbsp;&nbsp; no answer exists</div>
+<p>Not infinity. Not zero. There is genuinely no number that works.</p>
+<span class="lbl">why it works</span>
+<p>Every division is a secret multiplication question. <code>6 ÷ 0 = c</code> is asking: what number c makes <code>c · 0 = 6</code>? But rule 11 just told us <code>c · 0 = 0</code> for every possible c. You'd need something that equals both 0 and 6. Nothing does.</p>
+<p>And <code>0 ÷ 0</code> fails the opposite way: <code>c · 0 = 0</code> is true for <em>every</em> number, so there are infinitely many answers and no way to pick one. Too few answers, or too many — either way, no good.</p>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="negatives" style="--c:var(--coral)">
+<div class="chapter"><h2>Chapter 3 · Negatives, and the Great Disguises</h2><div class="bar"></div></div>
+<p class="sec-note">Here's a secret: there are really only <strong>two</strong> operations, not four. Subtraction and division are addition and multiplication wearing costumes.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">15</span> Subtraction Is Adding the Opposite</h3>
+<div class="math">a − b = a + (−b)</div>
+<p>Subtraction isn't really its own operation. It's addition pointed backwards.</p>
+<span class="lbl">why it works</span>
+<p>On a number line, "take away 5" and "add negative 5" move you to the exact same place — 5 units left. Same distance, same direction, same landing spot. So they're the same instruction written two ways.</p>
+<div class="tip"><b>Use it:</b> this is why <code>8 − (−3) = 8 + 3 = 11</code>. Subtracting a negative adds, because erasing a debt makes you richer. Rewrite every subtraction as an addition and you only need one set of sign rules instead of two.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">16</span> Division Is Multiplying by the Reciprocal</h3>
+<div class="math">a ÷ b = a · (1/b)</div>
+<p>Same story one level up. Division is multiplication pointed backwards.</p>
+<span class="lbl">why it works</span>
+<p>Dividing by 2 and multiplying by ½ both cut things in half. They're identical instructions. The reciprocal is the number built to undo its partner (rule 9), and "undoing a multiplication" is exactly what division means.</p>
+<div class="tip"><b>Use it:</b> this is "keep, change, flip" for fractions. It's not a trick — it's the definition of division.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">17</span> Negative × Positive = Negative</h3>
+<div class="math">(−a) · b = −(ab)</div>
+<p>One negative in a product makes the whole thing negative.</p>
+<span class="lbl">why it works</span>
+<p>4 groups of −5 is a debt of 5 taken on four times — you're 20 in the hole. Formally:</p>
+<div class="why">
+<div class="steps">
+<div>b(a + (−a)) = b · 0 = 0 &nbsp;&nbsp;<span style="opacity:.6">by rule 8 and 11</span></div>
+<div>ba + b(−a) = 0 &nbsp;&nbsp;<span style="opacity:.6">distribute</span></div>
+<div>b(−a) = −(ba) &nbsp;&nbsp;<span style="opacity:.6">so it's whatever cancels ba</span></div>
+</div>
+</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">18</span> Negative × Negative = Positive</h3>
+<div class="math">(−a) · (−b) = ab</div>
+<p>The rule everyone memorizes and nobody gets told the reason for. Here's the reason.</p>
+<span class="lbl">why it works</span>
+<p>Watch the pattern as the left number counts down. Each step <em>adds</em> 5:</p>
+<div class="why">
+<div class="steps">
+<div>&nbsp;3 · (−5) = −15</div>
+<div>&nbsp;2 · (−5) = −10</div>
+<div>&nbsp;1 · (−5) = &nbsp;−5</div>
+<div>&nbsp;0 · (−5) = &nbsp;&nbsp;0</div>
+<div>−1 · (−5) = &nbsp;+5 &nbsp;&nbsp;<span style="opacity:.6">the only value that keeps the pattern</span></div>
+</div>
+</div>
+<p>Positive is the <em>only</em> answer that doesn't break arithmetic. And the formal proof, using rule 17:</p>
+<div class="why">
+<div class="steps">
+<div>(−a)(b + (−b)) = (−a) · 0 = 0</div>
+<div>(−a)b + (−a)(−b) = 0</div>
+<div>−ab + (−a)(−b) = 0 &nbsp;&nbsp;<span style="opacity:.6">by rule 17</span></div>
+<div>(−a)(−b) = ab &nbsp;&nbsp;<span style="opacity:.6">it must cancel −ab</span></div>
+</div>
+</div>
+<div class="tip"><b>Shortcut:</b> count the negatives in any product. Even count → positive. Odd count → negative. Each negative is a flip; two flips put you back.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">19</span> The Order of Operations</h3>
+<div class="math">Grouping → Exponents → × ÷ → + −</div>
+<p>Four <em>ranks</em>, not six steps. Multiply and divide share a rank. Add and subtract share a rank. Tied ranks go left to right.</p>
+<span class="lbl">why it works</span>
+<p>Two reasons. First, it's a convention — without an agreed order, <code>2 + 3 · 4</code> would mean 20 to some people and 14 to others, and written math would be useless.</p>
+<p>But the <em>ordering</em> isn't arbitrary. Stronger operations go first because they're compressed versions of weaker ones. Exponents are compressed multiplication; multiplication is compressed addition. You unpack the dense stuff before combining the loose stuff.</p>
+<div class="tip"><b>The trap:</b> <code>8 ÷ 2 × 4</code> is <strong>16</strong>, not 1. The M in PEMDAS does not outrank the D — they're tied, so you read left to right.</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="equality" style="--c:var(--grape)">
+<div class="chapter"><h2>Chapter 4 · Equations and the Equals Sign</h2><div class="bar"></div></div>
+<p class="sec-note">An equals sign is a promise that two things weigh the same. Every move you make while solving has to keep that promise.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">20</span> Addition Property of Equality</h3>
+<div class="math">If a = b, then a + c = b + c</div>
+<p>Add the same thing to both sides and the equation stays true.</p>
+<span class="lbl">why it works</span>
+<p>A balance scale with equal weights stays level if you put an identical weight on each pan. The two sides were equal, you changed both identically, so they're still equal. If you only changed one side, it would tip and the statement would become a lie.</p>
+<div class="tip"><b>This is the whole game.</b> "Move it to the other side and flip the sign" is a description of what you see, not a reason. The reason is that you added the opposite to both sides, and it cancelled on one.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">21</span> Multiplication Property of Equality</h3>
+<div class="math">If a = b, then a · c = b · c</div>
+<p>Multiply (or divide) both sides by the same nonzero thing and equality survives.</p>
+<span class="lbl">why it works</span>
+<p>Same scale, but now you're doubling the contents of both pans instead of adding to them. Twice equal is still equal.</p>
+<div class="tip"><b>Careful:</b> never multiply both sides by zero. <code>3 = 5</code> is false, but multiply both sides by 0 and you get <code>0 = 0</code>, which is true. Zero destroys the evidence.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">22</span> Substitution Property</h3>
+<div class="math">If a = b, then a can replace b anywhere</div>
+<p>Equal things are interchangeable. Always, everywhere, no exceptions.</p>
+<span class="lbl">why it works</span>
+<p>This is what "equals" <em>means</em>. If x = 5, then x isn't "similar to" 5 or "related to" 5 — it <em>is</em> 5, written differently. Two names for one number. So anywhere one appears, the other can stand in.</p>
+<div class="tip"><b>Use it:</b> this is why checking your answer works. Substitute your solution back into the original and see if the promise still holds.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">23</span> The Three Rules Equality Obeys</h3>
+<div class="math">a = a &nbsp;·&nbsp; if a = b then b = a &nbsp;·&nbsp; if a = b and b = c then a = c</div>
+<p>Reflexive, symmetric, and transitive. Every number equals itself; equality reads the same both directions; and equality chains.</p>
+<span class="lbl">why it works</span>
+<p>These sound almost silly, but the transitive one does real work. It's why a long chain of algebra is valid: if line 1 = line 2, and line 2 = line 3, all the way down to line 9, then line 1 = line 9. Every multi-step problem you've ever solved leaned on this.</p>
+<div class="tip"><b>Not every relation does this.</b> "Is taller than" isn't symmetric. "Is the parent of" isn't transitive. Equality is unusually well-behaved, and that's why we build on it.</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="exponents" style="--c:var(--sun)">
+<div class="chapter"><h2>Chapter 5 · The Exponent Laws</h2><div class="bar"></div></div>
+<p class="sec-note">Every one of these comes from the same move: write the exponent out as repeated multiplication and count the factors. If you ever forget a rule, expand it and recount.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">24</span> Product Rule — Add the Exponents</h3>
+<div class="math">aᵐ · aⁿ = aᵐ⁺ⁿ</div>
+<p>Multiplying same bases? Add the exponents.</p>
+<span class="lbl">why it works</span>
+<p>Count the x's. There's no rule to memorize here, just counting:</p>
+<div class="why">
+<div class="steps">
+<div>x² · x³ = (x·x) · (x·x·x)</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x·x·x·x·x</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x⁵ &nbsp;&nbsp;<span style="opacity:.6">2 + 3 = 5 ✓</span></div>
+</div>
+</div>
+<div class="tip"><b>Bases must match.</b> <code>x² · y³</code> doesn't simplify — different letters, nothing to pool.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">25</span> Quotient Rule — Subtract the Exponents</h3>
+<div class="math">aᵐ ÷ aⁿ = aᵐ⁻ⁿ</div>
+<p>Dividing same bases? Subtract the exponents.</p>
+<span class="lbl">why it works</span>
+<p>Write it out and cancel. Each x on the bottom kills an x on top, because <code>x/x = 1</code>:</p>
+<div class="why">
+<div class="steps">
+<div>x⁵ ÷ x² = (x·x·x·x·x) / (x·x)</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x·x·x &nbsp;&nbsp;<span style="opacity:.6">two pairs cancelled</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x³ &nbsp;&nbsp;<span style="opacity:.6">5 − 2 = 3 ✓</span></div>
+</div>
+</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">26</span> Power of a Power — Multiply the Exponents</h3>
+<div class="math">(aᵐ)ⁿ = aᵐⁿ</div>
+<p>An exponent raised to an exponent? Multiply them.</p>
+<span class="lbl">why it works</span>
+<p>The outer exponent says "how many copies of the whole thing," and each copy brings m factors with it:</p>
+<div class="why">
+<div class="steps">
+<div>(x²)³ = x² · x² · x² &nbsp;&nbsp;<span style="opacity:.6">three copies</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x·x · x·x · x·x</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x⁶ &nbsp;&nbsp;<span style="opacity:.6">2 · 3 = 6 ✓</span></div>
+</div>
+</div>
+<div class="tip"><b>Don't confuse with rule 24.</b> <code>x²·x³ = x⁵</code> (add), but <code>(x²)³ = x⁶</code> (multiply). Expand them if you're unsure — the counting never lies.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">27</span> Power of a Product</h3>
+<div class="math">(ab)ⁿ = aⁿbⁿ</div>
+<p>An exponent on a product hits every factor inside.</p>
+<span class="lbl">why it works</span>
+<p>Because multiplication is commutative, you can shuffle the factors into groups:</p>
+<div class="why">
+<div class="steps">
+<div>(xy)³ = (xy)(xy)(xy)</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x·x·x · y·y·y &nbsp;&nbsp;<span style="opacity:.6">regroup</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x³y³ ✓</div>
+</div>
+</div>
+<div class="tip"><b>Huge trap:</b> this works for products, <em>not</em> sums. <code>(x + y)² is NOT x² + y²</code>. Try x = 3, y = 4: the left is 49, the right is 25. See rule 36 for what it actually equals.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">28</span> Zero Exponent</h3>
+<div class="math">a⁰ = 1 &nbsp;&nbsp; (a ≠ 0)</div>
+<p>Anything to the zero power is 1. Not zero — <em>one</em>.</p>
+<span class="lbl">why it works</span>
+<p>Any number divided by itself is 1. Now do that same division with the quotient rule:</p>
+<div class="why">
+<div class="steps">
+<div>x⁵ ÷ x⁵ = 1 &nbsp;&nbsp;<span style="opacity:.6">anything over itself</span></div>
+<div>x⁵ ÷ x⁵ = x⁵⁻⁵ = x⁰ &nbsp;&nbsp;<span style="opacity:.6">by rule 25</span></div>
+<div>so x⁰ = 1 ✓</div>
+</div>
+</div>
+<p>It's forced. If <code>x⁰</code> were anything else, the quotient rule would break.</p>
+</div>
+
+<div class="rule">
+<h3><span class="num">29</span> Negative Exponent — Flip It</h3>
+<div class="math">a⁻ⁿ = 1 / aⁿ</div>
+<p>A negative exponent doesn't make the number negative. It flips it to the other floor of the fraction.</p>
+<span class="lbl">why it works</span>
+<div class="why">
+<div class="steps">
+<div>xⁿ · x⁻ⁿ = xⁿ⁺⁽⁻ⁿ⁾ &nbsp;&nbsp;<span style="opacity:.6">product rule</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= x⁰ = 1 &nbsp;&nbsp;<span style="opacity:.6">by rule 28</span></div>
+<div>so x⁻ⁿ is whatever makes xⁿ into 1</div>
+<div>which is exactly 1/xⁿ ✓</div>
+</div>
+</div>
+<div class="tip"><b>So <code>2⁻³ = 1/8</code>, not −8.</b> The exponent's sign controls which floor the number lives on, never the sign of the result.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">30</span> Fractional Exponent = Root</h3>
+<div class="math">a<sup>1/n</sup> = ⁿ√a</div>
+<p>A fraction in the exponent means a root. <code>x^(1/2)</code> is the square root.</p>
+<span class="lbl">why it works</span>
+<p>Ask what <code>x^(1/2)</code> must be, using the product rule:</p>
+<div class="why">
+<div class="steps">
+<div>x<sup>1/2</sup> · x<sup>1/2</sup> = x<sup>1/2 + 1/2</sup> = x¹ = x</div>
+<div>So x<sup>1/2</sup> is the thing that squares to x</div>
+<div>That's the definition of √x ✓</div>
+</div>
+</div>
+<div class="tip"><b>Putting it together:</b> <code>8^(2/3)</code> means cube-root it, then square it. <code>∛8 = 2</code>, then <code>2² = 4</code>.</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="fractions" style="--c:var(--teal)">
+<div class="chapter"><h2>Chapter 6 · Fractions</h2><div class="bar"></div></div>
+<p class="sec-note">A fraction is a division problem that hasn't been carried out yet. The bottom names the size of the piece; the top counts how many you have.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">31</span> Equivalent Fractions</h3>
+<div class="math">a/b = (a·k) / (b·k)</div>
+<p>Multiply top and bottom by the same number and the value doesn't change.</p>
+<span class="lbl">why it works</span>
+<p>You're multiplying by <code>k/k</code>, and <code>k/k</code> is just 1 in disguise (rule 7). Multiplying by 1 can change how something <em>looks</em> but never what it <em>is</em>. Physically: you cut each slice into k smaller slices, so you have k times as many pieces, each k times smaller. Same pizza.</p>
+<div class="tip"><b>This one rule powers everything else.</b> Simplifying, common denominators, and canceling are all this rule, forwards or backwards.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">32</span> Multiplying Fractions — Straight Across</h3>
+<div class="math">(a/b) · (c/d) = ac / bd</div>
+<p>Tops times tops, bottoms times bottoms. No common denominator needed.</p>
+<span class="lbl">why it works</span>
+<p>Multiplying fractions means taking a <em>part of a part</em>. Half of a third: cut the pizza in thirds, then cut one of those in half. You've now cut the whole pizza into 6 pieces, and you hold 1. The denominators multiply because the cuts compound. Nothing is being combined, so nothing has to match.</p>
+</div>
+
+<div class="rule">
+<h3><span class="num">33</span> Dividing Fractions — Keep, Change, Flip</h3>
+<div class="math">(a/b) ÷ (c/d) = (a/b) · (d/c)</div>
+<p>Flip the second fraction and multiply.</p>
+<span class="lbl">why it works</span>
+<p>Division means multiplying by the reciprocal (rule 16), and the reciprocal of <code>c/d</code> is <code>d/c</code>. Here's the longer version if you want to see it build:</p>
+<div class="why">
+<div class="steps">
+<div>Multiply top and bottom of the whole thing by d/c:</div>
+<div>&nbsp;</div>
+<div>&nbsp;&nbsp;(a/b · d/c) / (c/d · d/c)</div>
+<div>= (a/b · d/c) / 1 &nbsp;&nbsp;<span style="opacity:.6">bottom became 1</span></div>
+<div>= a/b · d/c ✓</div>
+</div>
+</div>
+<div class="tip"><b>Why dividing can make things bigger:</b> <code>6 ÷ ½ = 12</code> asks "how many halves fit in 6?" Twelve of them. Not a paradox once you hear the question right.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">34</span> Adding Fractions — Match the Bottoms First</h3>
+<div class="math">a/c + b/c = (a + b) / c</div>
+<p>Same denominators: add the tops only, leave the bottom alone.</p>
+<span class="lbl">why it works</span>
+<p>The denominator is a <em>name</em>, not a quantity. Three fifths plus two fifths is five fifths, exactly like 3 feet + 2 feet = 5 feet, not 5 square feet. You're counting how many pieces, and the piece size never changed.</p>
+<p>And this is why unmatched denominators must be fixed first: you can't add a nickel and a dime and answer "two coins" when somebody asked how much money you have. Different sizes, no shared unit to count in.</p>
+<div class="tip"><b>Note the contrast:</b> adding needs matching denominators, multiplying doesn't. Adding <em>combines</em> pieces so they must be the same size. Multiplying <em>subdivides</em> them, so it doesn't care.</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="factoring" style="--c:var(--coral)">
+<div class="chapter"><h2>Chapter 7 · The Factoring Patterns</h2><div class="bar"></div></div>
+<p class="sec-note">Factoring turns a sum into a product. Worth memorizing, but every single one can be rebuilt in ten seconds by multiplying it out — so you never have to trust your memory.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">35</span> Difference of Squares</h3>
+<div class="math">a² − b² = (a + b)(a − b)</div>
+<p>The prettiest pattern in algebra, and the one that shows up most.</p>
+<span class="lbl">why it works</span>
+<p>Just multiply the right side out and watch the middle terms destroy each other:</p>
+<div class="why">
+<div class="steps">
+<div>(a + b)(a − b)</div>
+<div>= a² − ab + ab − b² &nbsp;&nbsp;<span style="opacity:.6">all four products</span></div>
+<div>= a² − b² &nbsp;&nbsp;<span style="opacity:.6">−ab and +ab cancel ✓</span></div>
+</div>
+</div>
+<div class="tip"><b>Mental math trick:</b> 49 × 51 = (50−1)(50+1) = 2500 − 1 = <b>2499</b>. Do that in your head at a party.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">36</span> Perfect Square Trinomials</h3>
+<div class="math">(a + b)² = a² + 2ab + b²<br>(a − b)² = a² − 2ab + b²</div>
+<p>Squaring a binomial. Note the middle term — that's the one everybody forgets.</p>
+<span class="lbl">why it works</span>
+<div class="why">
+<div class="steps">
+<div>(a + b)² = (a + b)(a + b)</div>
+<div>= a² + ab + ba + b²</div>
+<div>= a² + 2ab + b² &nbsp;&nbsp;<span style="opacity:.6">ab appears twice ✓</span></div>
+</div>
+</div>
+<p>The 2ab exists because there are two ways to pick one a and one b from the two parentheses. It isn't optional.</p>
+<div class="tip"><b>Check it with numbers:</b> (3+4)² = 49. And a²+2ab+b² = 9 + 24 + 16 = 49 ✓. But a²+b² alone = 25 ✗. The middle term is 24 of the 49.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">37</span> Sum and Difference of Cubes</h3>
+<div class="math">a³ + b³ = (a + b)(a² − ab + b²)<br>a³ − b³ = (a − b)(a² + ab + b²)</div>
+<p>Uglier, but they follow the same logic — and the signs follow a pattern.</p>
+<span class="lbl">why it works</span>
+<p>Multiply out the sum version. Six terms appear and four of them cancel:</p>
+<div class="why">
+<div class="steps">
+<div>(a + b)(a² − ab + b²)</div>
+<div>= a³ − a²b + ab² &nbsp;&nbsp;<span style="opacity:.6">a times each</span></div>
+<div>&nbsp;&nbsp;+ a²b − ab² + b³ &nbsp;&nbsp;<span style="opacity:.6">b times each</span></div>
+<div>= a³ + b³ &nbsp;&nbsp;<span style="opacity:.6">middle four cancel in pairs ✓</span></div>
+</div>
+</div>
+<div class="tip"><b>Remember the signs with SOAP:</b> <b>S</b>ame, <b>O</b>pposite, <b>A</b>lways <b>P</b>ositive. The binomial's sign matches the original, the middle term is opposite, the last is always plus.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">38</span> The Sum of Squares Does NOT Factor</h3>
+<div class="math">a² + b² = can't be factored (with real numbers)</div>
+<p>A rule about what you <em>can't</em> do, which saves a lot of wasted effort.</p>
+<span class="lbl">why it works</span>
+<p>To factor it you'd need two real numbers multiplying to give <code>a² + b²</code>, and the cancellation that saves the difference-of-squares case never happens here — you'd need a middle term of <code>−2ab</code> and <code>+2ab</code> at once. If you set <code>a² + b² = 0</code> with a and b real and not both zero, you're asking for the sum of two non-negative things to be zero, which is impossible.</p>
+<div class="tip"><b>So:</b> <code>x² − 9</code> factors into <code>(x+3)(x−3)</code>. But <code>x² + 9</code> is done — leave it alone. (Mathematicians <em>do</em> factor it, but only after inventing imaginary numbers. See rule 40.)</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="famous" style="--c:var(--grape)">
+<div class="chapter"><h2>Chapter 8 · The Two Famous Theorems</h2><div class="bar"></div></div>
+<p class="sec-note">These are the heavyweights — the ones with "Fundamental" in the name. They're less about calculating and more about guaranteeing that the whole system holds together.</p>
+<div class="grid">
+
+<div class="rule">
+<h3><span class="num">39</span> Fundamental Theorem of Arithmetic</h3>
+<div class="math">Every whole number &gt; 1 has exactly ONE prime factorization</div>
+<p>You can build 60 as 6·10 or 4·15 or 2·30 — but break it all the way down to primes and you always, always get <code>2 · 2 · 3 · 5</code>. Same primes, same counts, every time.</p>
+<span class="lbl">why it works</span>
+<p><em>That</em> a factorization exists is easy: keep splitting any composite number into smaller factors. The pieces shrink every time, so you can't go forever — eventually everything is prime.</p>
+<p>That it's <em>unique</em> is the deep part, and it rests on this fact: if a prime divides a product, it must divide one of the factors. So if two different prime factorizations existed for one number, you could match the primes off one by one and show they were the same list all along.</p>
+<div class="tip"><b>Why you care:</b> this is why prime factorization is trustworthy for finding GCF and LCM, and why simplifying a fraction gives everyone the same answer. Numbers have exactly one recipe, so there's nothing to argue about.</div>
+</div>
+
+<div class="rule">
+<h3><span class="num">40</span> Fundamental Theorem of Algebra</h3>
+<div class="math">Every polynomial of degree n has exactly n roots<br>(counting repeats, and allowing complex numbers)</div>
+<p>A quadratic has 2 solutions. A cubic has 3. A degree-7 polynomial has 7. Always. No polynomial ever runs out of solutions.</p>
+<span class="lbl">why it works</span>
+<p>Honest answer: the real proof needs complex analysis and is well beyond this page — I'm not going to fake one. But here's the idea.</p>
+<p>It looks false at first. <code>x² + 1 = 0</code> clearly has no solution, since no real number squares to −1. That's exactly why mathematicians invented <code>i</code>, defined so that <code>i² = −1</code>. Once you allow complex numbers, the gap closes: <code>x² + 1 = 0</code> has roots <code>i</code> and <code>−i</code>. Two roots for a degree-2 polynomial ✓</p>
+<p>The theorem says that's always enough. You never need to invent anything beyond complex numbers — the system is finally closed (rule 10), and this is where the number system stops growing.</p>
+<div class="tip"><b>Sanity check:</b> <code>x² − 6x + 9 = 0</code> factors to <code>(x−3)²</code>, and looks like it has one root. It has two — both of them 3. That's what "counting repeats" means.</div>
+</div>
+
+</div>
+</section>
+
+<footer>
+<p><b>The one thing to take away</b></p>
+<p>Almost nothing on this page is arbitrary. Nearly every rule here was <em>forced</em> — it's the only answer that keeps the other rules from contradicting each other. Negative times negative has to be positive. Anything to the zero has to be 1. Division by zero has to be undefined.</p>
+<p>When a rule feels random, it usually means nobody showed you what would break without it.</p>
+</footer>
+
+</div>
+</body>
+</html>

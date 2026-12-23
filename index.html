@@ -96,9 +96,9 @@
     <span class="xicon">&#9998;</span>
     <span><h3>Notebook</h3><p>Stylus scratch paper with graph paper, shapes, symbols and a grapher</p></span>
   </a>
-  <a class="xcard" id="cheat" href="#" style="text-decoration:none">
+  <a class="xcard" id="cheat" href="cheatsheets.html" style="text-decoration:none">
     <span class="xicon">&sect;</span>
-    <span><h3>The Rules of Math cheat sheet</h3><p>40 core rules with proofs &middot; opens in a new page</p></span>
+    <span><h3>Cheat Sheets</h3><p>22 sheets: times tables, fractions, exponents, trig, calculus and more, every rule with its why</p></span>
   </a>
 </div>
 </div>
@@ -107,7 +107,6 @@
 <script>
 const TOTAL_TOPICS=261;
 chrome('home'); footer(); loadBM(); paintCounts();
-document.getElementById('cheat').href=CHEAT_URL;
 document.getElementById('bmline').textContent=BM.length+' saved of '+MAX_BM+' · jump straight back in';
 const si=document.getElementById('srch');
 si.placeholder='Search all '+TOTAL_TOPICS+' topics…';

@@ -1,0 +1,157 @@
+registerSheet({
+id:'stats', sub:'Statistics',
+title:'Probability & Statistics',
+blurb:'Mean vs median, spread, the counting principle, permutations vs combinations, and the probability rules, with the reason behind each.',
+intro:'Statistics describes data; probability describes chance. Both come down to careful counting. Most mistakes here come from counting things twice or forgetting whether order matters.',
+sections:[
+{h:'Describing data', items:[
+{r:'Mean, median, mode', f:'mean = sum ÷ count      median = middle value (sorted)      mode = most common',
+ ex:['Data 2, 3, 3, 5, 12: mean = 25/5 = 5, median = 3, mode = 3'],
+ why:'The mean is the "fair share": if everyone pooled their values and split them evenly, each would get the mean. The median is the middle of the line-up, with half above and half below. The mode is the most popular value. They answer different questions, which is why all three exist.',
+ life:'Average household income is pulled up by billionaires; the median is a better picture of a typical household.'},
+{r:'The median resists outliers; the mean doesn’t', f:'one extreme value moves the mean a lot, the median hardly at all',
+ ex:['Salaries 40k, 45k, 50k, 55k, 1,000k: mean 238k, median 50k'],
+ why:'The mean uses every value’s size, so one huge number drags it. The median only cares about order: make the biggest value a million times bigger and it’s still the biggest, and the middle doesn’t move.',
+ life:'House prices are reported as medians because a few mansions would distort the mean.'},
+{r:'Range and standard deviation measure spread', f:'range = max − min      SD ≈ typical distance from the mean',
+ ex:['5, 5, 5, 5 and 0, 5, 5, 10 both have mean 5, but the second is far more spread out'],
+ why:'Two data sets can have the same centre and look completely different. Standard deviation squares each distance from the mean (so negatives don’t cancel positives), averages them, then takes the square root to get back to the original units.',
+ life:'Two investments both average 7% a year; the one with the higher SD swings more wildly, so it’s riskier.'}
+]},
+{h:'Counting', items:[
+{r:'The multiplication (counting) principle', f:'choices for step 1 × choices for step 2 × …',
+ ex:['3 shirts × 4 pants × 2 shoes = 24 outfits','A 4-digit PIN: 10⁴ = 10,000 codes'],
+ why:'For each of the 3 shirts, there are 4 pants to go with it: that’s 3 groups of 4 pairings. Each pairing then branches 2 ways for the shoes. Picture a tree diagram: every branch splits again, so the counts multiply.',
+ life:'License plates with 3 letters and 4 digits: 26³ × 10⁴ ≈ 176 million.'},
+{r:'Factorial: ways to arrange n things', f:'n! = n × (n − 1) × … × 2 × 1      0! = 1',
+ ex:['5 books on a shelf: 5! = 120 orders','52! ≈ 8 × 10⁶⁷ ways to shuffle a deck'],
+ why:'n choices for the first spot, then n − 1 left for the second, and so on down to 1 for the last. That’s the counting principle. 0! = 1 because there’s exactly one way to arrange nothing (do nothing), and it keeps formulas like n!/(n − r)! working when r = n.',
+ life:'A shuffled deck is almost certainly in an order no deck has ever been in before.'},
+{r:'Permutations: order matters', f:'P(n, r) = n!/(n − r)!',
+ ex:['Gold, silver, bronze among 8 runners: 8 × 7 × 6 = 336'],
+ why:'Fill r ordered spots: n choices, then n − 1, … for r steps. The formula n!/(n − r)! is that product, with the unused tail of the factorial cancelled off.',
+ life:'Passwords and race podiums: ABC and CBA are different.'},
+{r:'Combinations: order doesn’t matter', f:'C(n, r) = n! / (r!(n − r)!)',
+ ex:['Choose a 3-person committee from 8: 336/3! = 56','Lottery 6 numbers from 49: about 14 million'],
+ why:'Count ordered lists first (the permutations), then fix the overcounting. Every group of r people shows up r! times, once for each ordering of the same people. Divide by r! to count each group once.',
+ life:'Pizza toppings: pepperoni-then-mushroom is the same pizza as mushroom-then-pepperoni.'}
+]},
+{h:'Probability', items:[
+{r:'Probability = favourable ÷ total (equally likely outcomes)', f:'P(A) = (ways A can happen)/(total outcomes)',
+ ex:['Rolling a die, P(even) = 3/6 = 1/2','Two dice summing to 7: 6/36 = 1/6'],
+ why:'If every outcome is equally likely, each gets the same share of certainty. A has as many shares as it has outcomes. Probabilities run from 0 (impossible) to 1 (certain).',
+ life:'7 is the most common sum of two dice (6 ways out of 36), which is why it matters so much in dice games.',
+ trap:'Only valid when outcomes are equally likely. "Win or lose" doesn’t make the lottery 50-50.'},
+{r:'Complement rule', f:'P(not A) = 1 − P(A)',
+ ex:['P(at least one 6 in 4 rolls) = 1 − (5/6)⁴ ≈ 0.518'],
+ why:'Either A happens or it doesn’t, and together those make certainty (1). "At least one" problems are much easier through the complement: "none at all" is just one case, while "at least one" splits into many.',
+ life:'The birthday problem: with 23 people, P(no shared birthday) ≈ 0.49, so P(some shared) ≈ 0.51.'},
+{r:'And: multiply for independent events', f:'P(A and B) = P(A) × P(B)   (independent)',
+ ex:['Two coin flips both heads: 1/2 × 1/2 = 1/4','Drawing two aces without replacement: 4/52 × 3/51 ≈ 0.0045'],
+ why:'A happens a fraction P(A) of the time, and of those times, B happens a fraction P(B). A fraction of a fraction is a product.\n\nIf the first event changes the odds of the second (drawing without putting the card back), use the updated probability for the second.',
+ life:'A system with two independent backups, each failing 1% of the time, fails completely only 0.01 × 0.01 = 0.01% of the time.'},
+{r:'Or: add, then subtract the overlap', f:'P(A or B) = P(A) + P(B) − P(A and B)',
+ ex:['A card that is a heart or a king: 13/52 + 4/52 − 1/52 = 16/52'],
+ why:'Adding counts the outcomes in both events twice (the king of hearts is a heart AND a king), so take one copy away. If A and B can’t both happen (mutually exclusive), the overlap is 0 and you just add.',
+ life:'Survey: 60% like coffee, 50% like tea, 30% like both. People who like at least one: 60 + 50 − 30 = 80%.'},
+{r:'Expected value: the long-run average', f:'E = Σ (value × probability)',
+ ex:['A $1 ticket wins $500 with probability 1/1000: E = 500/1000 − 1 = −$0.50 per ticket'],
+ why:'Over many plays, each outcome happens roughly its probability’s share of the time. Weight each value by how often it occurs and add up.',
+ life:'Insurance companies and casinos price everything so their expected value is positive. Yours is the negative of theirs.'}
+]}
+]});
+
+registerSheet({
+id:'linalg', sub:'Linear Algebra',
+title:'Linear Algebra Essentials',
+blurb:'Vectors, matrix multiplication as "do one transformation then another," determinants as area scaling, inverses, and eigenvectors.',
+intro:'Linear algebra studies systems of equations and the transformations of space that matrices perform: stretches, rotations, shears. Picture a matrix as a machine that moves every point in the plane and the rules start to make sense.',
+sections:[
+{h:'Vectors and matrices', items:[
+{r:'Linear combinations', f:'c₁v₁ + c₂v₂ + … (scale, then add)',
+ ex:['2⟨1, 0⟩ + 3⟨0, 1⟩ = ⟨2, 3⟩'],
+ why:'Every vector in the plane can be built from the two basic directions "one step right" and "one step up," scaled and added. Span is the set of everything you can build this way. Two vectors pointing in the same direction span only a line; two independent ones span the whole plane.',
+ life:'Mixing paint: every colour on screen is a linear combination of red, green and blue light.'},
+{r:'Matrix × vector: each column says where a basis vector lands', f:'[a b; c d]⟨x, y⟩ = x⟨a, c⟩ + y⟨b, d⟩',
+ ex:['[2 0; 0 3]⟨1, 1⟩ = ⟨2, 3⟩ (stretch x by 2, y by 3)','[0 −1; 1 0] rotates everything 90°'],
+ why:'⟨x, y⟩ is x steps of ⟨1, 0⟩ plus y steps of ⟨0, 1⟩. A linear transformation keeps grid lines straight and evenly spaced, so it’s enough to know where ⟨1, 0⟩ and ⟨0, 1⟩ go. Those are the columns. Then ⟨x, y⟩ goes to x times column 1 plus y times column 2.',
+ life:'Every 3D video game moves, rotates and projects millions of points per frame with exactly this multiplication.'},
+{r:'Matrix × matrix: do one transformation, then the other', f:'(AB)v = A(Bv)   apply B first, then A',
+ ex:['Rotate then stretch ≠ stretch then rotate','In general AB ≠ BA'],
+ why:'Each column of AB is A applied to the corresponding column of B: wherever B sends a basis vector, A then moves it. Order matters because doing things in a different order generally gives a different result: putting on your socks then shoes is not shoes then socks.',
+ life:'Graphics pipelines combine scale, rotate and move matrices into one matrix, so every point needs just one multiplication.',
+ trap:'Matrix multiplication is not commutative. AB = BA is the exception, not the rule.'}
+]},
+{h:'Solving systems', items:[
+{r:'Row operations keep the solutions the same', f:'swap rows, scale a row (≠ 0), add a multiple of one row to another',
+ ex:['x + y = 5, x − y = 1 → add the rows → 2x = 6 → x = 3, y = 2'],
+ why:'Each row is an equation. Swapping the order, multiplying both sides by a number, or adding two true equations all give true equations, and each step can be undone, so no solutions are gained or lost. Gaussian elimination uses these moves to reach a triangular system you can solve from the bottom up.',
+ life:'Balancing chemical equations, network flows, and pricing problems are all systems solved this way.'},
+{r:'One solution, none, or infinitely many', f:'lines (or planes) meet in a point, are parallel, or coincide',
+ ex:['x + y = 2 and x + y = 5: parallel, no solution','x + y = 2 and 2x + 2y = 4: same line, infinitely many'],
+ why:'Two lines in the plane either cross once, never cross (parallel), or lie on top of each other. Elimination reveals which: a row like 0 = 3 means no solution; a row of all zeros means a free variable and infinitely many.',
+ life:'Two supply-and-demand lines that never cross mean there’s no market price where they agree.'}
+]},
+{h:'Determinants, inverses and eigenvectors', items:[
+{r:'The determinant is the area scaling factor', f:'det [a b; c d] = ad − bc',
+ ex:['det [2 0; 0 3] = 6 (areas get 6× bigger)','det [1 2; 2 4] = 0 (squashes the plane onto a line)'],
+ why:'The unit square, spanned by ⟨1, 0⟩ and ⟨0, 1⟩, lands on the parallelogram spanned by the two columns, and ad − bc is that parallelogram’s area. Every shape gets scaled by the same factor. A negative determinant means the plane was flipped over; zero means it was flattened, so information was lost.',
+ life:'In multivariable calculus, the determinant (Jacobian) adjusts areas when changing coordinates.'},
+{r:'Inverse matrix undoes the transformation', f:'[a b; c d]⁻¹ = (1/(ad − bc)) [d −b; −c a]',
+ ex:['[2 1; 5 3]⁻¹ = [3 −1; −5 2] (det = 1)','Solve Ax = b by x = A⁻¹b'],
+ why:'If A moves points, A⁻¹ moves them back, so A⁻¹A = I (the do-nothing matrix). You can’t undo a squash: if det = 0, many points landed on the same spot, and there’s no way to know where each came from. So no inverse exists.',
+ life:'Decoding: Hill-cipher messages are scrambled by a matrix and unscrambled by its inverse.'},
+{r:'Eigenvectors keep their direction', f:'Av = λv      det(A − λI) = 0',
+ ex:['[3 0; 0 2]: ⟨1, 0⟩ stretched by 3, ⟨0, 1⟩ by 2','[2 1; 1 2]: eigenvalues 3 and 1'],
+ why:'Most vectors get knocked off their line by a transformation. Eigenvectors are the special directions that only get stretched or shrunk by a factor λ. To find λ: Av = λv means (A − λI)v = 0 with v ≠ 0, so A − λI must squash something to zero, meaning its determinant is 0.',
+ life:'Google’s original PageRank was an eigenvector: the steady-state importance of every web page. Vibrating bridges and buildings shake along their eigenvectors.'}
+]}
+]});
+
+registerSheet({
+id:'diffeq', sub:'Differential Equations',
+title:'Differential Equations Essentials',
+blurb:'What a differential equation says, exponential growth and cooling, separation of variables, and the characteristic equation for springs and circuits.',
+intro:'A differential equation describes how something changes rather than what it is. "The population grows in proportion to its size" becomes dP/dt = kP. Solving it means finding the function whose behaviour matches that description.',
+sections:[
+{h:'First-order equations', items:[
+{r:'A differential equation relates a function to its rate of change', f:'e.g. dy/dt = f(t, y)',
+ ex:['dy/dt = 3 → y = 3t + C','dy/dt = 2t → y = t² + C'],
+ why:'Knowing the rate of change at every moment tells you how the function moves, but not where it started. That’s why solutions have a constant C: a whole family of curves, and one initial value picks out a single member.',
+ life:'Knowing your speed at every second tells you how far you went, but not where you are unless you know where you started.'},
+{r:'Exponential growth and decay', f:'dy/dt = ky   →   y = y₀eᵏᵗ',
+ ex:['Bacteria: k > 0 grows','Carbon-14: k < 0, half-life 5730 years'],
+ why:'"Rate proportional to amount" means the bigger it is, the faster it changes. eᵏᵗ is the function whose derivative is k times itself: d/dt (y₀eᵏᵗ) = k · y₀eᵏᵗ. ✓ At t = 0, e⁰ = 1, so y = y₀, the starting amount.',
+ life:'Radiocarbon dating: a bone with 25% of its original C-14 has gone through two half-lives, about 11,460 years.'},
+{r:'Separation of variables', f:'dy/dx = g(x)h(y)  →  ∫ dy/h(y) = ∫ g(x) dx',
+ ex:['dy/dx = xy → ∫ dy/y = ∫ x dx → ln|y| = x²/2 + C → y = Ae^(x²/2)'],
+ why:'If the right side splits into an x-part times a y-part, move all the y’s to one side with dy and all the x’s to the other with dx, then integrate both sides. It works because of the chain rule: differentiating ∫ dy/h(y) with respect to x gives (1/h(y)) · dy/dx.',
+ life:'It solves growth, cooling, mixing and drug-elimination models.'},
+{r:'Newton’s law of cooling', f:'dT/dt = −k(T − Tₐ)   →   T = Tₐ + (T₀ − Tₐ)e^(−kt)',
+ ex:['90°C coffee in a 20°C room: T = 20 + 70e^(−kt)'],
+ why:'An object cools faster the bigger the temperature gap. The gap (T − Tₐ) therefore decays exponentially toward 0, so the temperature settles at room temperature but never quite reaches it.',
+ life:'Forensics estimates time of death from body temperature with this law.'},
+{r:'Logistic growth: growth with a ceiling', f:'dP/dt = kP(1 − P/K)',
+ ex:['Small P: nearly exponential','P near K: growth stops'],
+ why:'The factor (1 − P/K) is close to 1 when the population is small (lots of room) and close to 0 near the carrying capacity K (no room). Growth is fastest at P = K/2, giving the S-shaped curve.',
+ life:'The spread of a rumour, a new product’s adoption, or fish in a lake.'}
+]},
+{h:'Second-order linear equations', items:[
+{r:'Try y = eʳᵗ: the characteristic equation', f:'ay″ + by′ + cy = 0  →  ar² + br + c = 0',
+ ex:['y″ − 5y′ + 6y = 0: r = 2, 3 → y = C₁e²ᵗ + C₂e³ᵗ'],
+ why:'Derivatives of eʳᵗ are just multiples of it (r eʳᵗ, r² eʳᵗ). Substituting turns the differential equation into eʳᵗ(ar² + br + c) = 0, and since eʳᵗ is never 0, the quadratic must be 0. Calculus becomes algebra.',
+ life:'This one technique handles springs, pendulums (small swings), and electrical circuits.'},
+{r:'Three cases from the discriminant', f:'two real r: exponentials    repeated r: (C₁ + C₂t)eʳᵗ    complex r = α ± βi: e^(αt)(C₁ cos βt + C₂ sin βt)',
+ ex:['y″ + 4y = 0: r = ±2i → y = C₁ cos 2t + C₂ sin 2t (pure oscillation)','y″ + 2y′ + 5y = 0: r = −1 ± 2i → decaying oscillation'],
+ why:'Complex roots produce oscillation because of Euler’s formula, e^(iβt) = cos βt + i sin βt. The real part α controls growth or decay; β is the frequency. A repeated root needs a second independent solution, and multiplying by t provides it.',
+ life:'A car’s shock absorbers are tuned to "critical damping" (the repeated-root case) so the car settles without bouncing.'},
+{r:'Superposition', f:'If y₁ and y₂ solve a linear homogeneous equation, so does C₁y₁ + C₂y₂',
+ ex:['cos 2t and sin 2t both solve y″ + 4y = 0, so any mix does'],
+ why:'Derivatives and constant multiples split over sums (that’s what "linear" means), so plugging in C₁y₁ + C₂y₂ gives C₁(0) + C₂(0) = 0. This is why general solutions are combinations, and the two constants are fixed by two initial conditions (position and velocity).',
+ life:'Noise-cancelling headphones add an opposite sound wave, and the waves sum to silence.'},
+{r:'Resonance: pushing at the natural frequency', f:'y″ + ω²y = F cos(ωt)  →  solution grows like t sin(ωt)',
+ ex:['Pushing a swing in time with its swing makes it go higher and higher'],
+ why:'When the forcing matches the system’s own frequency, each push adds energy at exactly the right moment, and nothing cancels it. Mathematically the usual guess fails because it’s already a homogeneous solution, so a factor of t appears and the amplitude grows over time.',
+ life:'Soldiers break step on bridges, and engineers design buildings so their natural frequencies avoid earthquake and wind frequencies.'}
+]}
+]});

@@ -1,5 +1,5 @@
 /* Shared across every page: bookmarks, chrome, and the topic renderer. */
-const CHEAT_URL='https://claude.ai/artifact/3QxckAGUKf1YqutXNCn2jf';
+const CHEAT_URL='cheatsheets.html';
 const MAX_BM=40;
 
 const SUBJECTS=[], ROUTES={}, FLAT=[];
@@ -56,12 +56,13 @@ function chrome(active){
       '<div class="tnav">'+
         '<a href="index.html"><button class="'+(active==='home'?'on':'')+'">Subjects</button></a>'+
         '<a href="notebook.html"><button class="'+(active==='nb'?'on':'')+'">Notebook</button></a>'+
+        '<a href="cheatsheets.html"><button class="'+(active==='cs'?'on':'')+'">Cheat Sheets</button></a>'+
         '<a href="bookmarks.html"><button class="'+(active==='bm'?'on':'')+'">Bookmarks<span class="bmcount" id="bmc">0</span></button></a>'+
       '</div></div></div>');
 }
 function footer(){
   document.body.insertAdjacentHTML('beforeend',
-    '<div class="wrap"><footer><span>The Study Hall \u2014 six subjects, one desk. <span class="ver">v2.2</span></span><span id="statline"></span></footer></div>');
+    '<div class="wrap"><footer><span>The Study Hall \u2014 six subjects, one desk. <span class="ver">v2.3</span></span><span id="statline"></span></footer></div>');
 }
 
 /* ---------------- topic renderer ---------------- */
